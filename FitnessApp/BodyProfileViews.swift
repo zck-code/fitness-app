@@ -203,7 +203,7 @@ struct MeasurementEditorView: View {
             .navigationTitle(existing == nil ? "添加\(metric.label)" : "编辑\(metric.label)")
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismissAfterKeyboard { dismiss() } } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") { save() }.disabled((Double(valueText) ?? 0) <= 0)
                 }
@@ -230,14 +230,14 @@ struct MeasurementEditorView: View {
             modelContext.insert(BodyMeasurement(date: date, metric: metric, value: v, notes: notes.isEmpty ? nil : notes))
         }
         saveContext(modelContext)
-        dismiss()
+        dismissAfterKeyboard { dismiss() }
     }
 
     @MainActor
     private func deleteExisting() {
         if let m = existing { modelContext.delete(m) }
         saveContext(modelContext)
-        dismiss()
+        dismissAfterKeyboard { dismiss() }
     }
 }
 

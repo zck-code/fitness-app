@@ -75,6 +75,19 @@ func dateFull(_ date: Date) -> String {
     return f.string(from: date)
 }
 
+/// 收起键盘：sheet 转场（dismiss/present）前必须先调用，
+/// 键盘开着时做转场动画在 iOS 27 上会触发 UIKeyboardLayoutGuide 约束崩溃。
+func resignKeyboard() {
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+}
+
+/// 带输入框的 sheet 关闭前统一走这里：先收键盘，延迟一拍再执行关闭，
+/// 避免键盘还 pin 在窗口上时做转场（iOS 27 上会崩溃）。
+func dismissAfterKeyboard(_ close: @escaping () -> Void) {
+    resignKeyboard()
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { close() }
+}
+
 // MARK: - 动画营养进度条
 
 struct AnimatedNutrientBar: View {

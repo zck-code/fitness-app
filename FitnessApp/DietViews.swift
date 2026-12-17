@@ -73,9 +73,12 @@ struct DietView: View {
             .sheet(item: $showFoodPickerForMeal) { meal in
                 NavigationStack {
                     FoodListPickerView(onSelect: { food in
+                        // 搜索键盘开着时先收键盘再关选择页、延迟弹克数页：
+                        // 键盘 pin 住时做 sheet 转场会在 iOS 27 触发键盘布局约束崩溃
+                        resignKeyboard()
                         pendingMeal = meal
                         showFoodPickerForMeal = nil
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { pendingFood = food }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { pendingFood = food }
                     })
                 }
             }
@@ -217,6 +220,7 @@ struct GramsEntryView: View {
     var onDone: () -> Void
 
     @State private var gramsText = "100"
+    @FocusState private var gramsFocused: Bool
 
     private var grams: Double { Double(gramsText) ?? 0 }
     private var preview: NutritionTotals { NutritionMath.totals(per100g: food.per100g, grams: grams) }
@@ -230,6 +234,7 @@ struct GramsEntryView: View {
                 }
                 HStack(spacing: 10) {
                     TextField("克数", text: $gramsText).keyboardType(.decimalPad)
+                        .focused($gramsFocused)
                         .textFieldStyle(.roundedBorder).multilineTextAlignment(.center)
                     Text("g").foregroundStyle(Theme.textSecondary)
                     ForEach([50, 100, 150, 200, 250], id: \.self) { v in
@@ -262,7 +267,7 @@ struct GramsEntryView: View {
             .inlineToolbarTitle()
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消", action: onDone) }
+                ToolbarItem(placement: .cancellationAction) { Button("取消", action: cancel) }
             }
         }
         .presentationBackground(Theme.background)
@@ -272,7 +277,21 @@ struct GramsEntryView: View {
     private func confirm() {
         DietService.addItem(food: food, grams: grams, date: date, mealType: meal, in: modelContext)
         saveContext(modelContext)
-        onDone()
+        closeAfterKeyboard()
+    }
+
+    /// 取消：同样先收键盘再关页，避免键盘开着时转场崩溃。
+    @MainActor
+    private func cancel() {
+        closeAfterKeyboard()
+    }
+
+    /// 先收键盘、延迟一拍再关页（键盘收起动画完成后再做 sheet 转场）。
+    @MainActor
+    private func closeAfterKeyboard() {
+        gramsFocused = false
+        resignKeyboard()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { onDone() }
     }
 }
 
@@ -357,7 +376,7 @@ struct FoodListPickerView: View {
                                 .foregroundStyle(food.isFavorite ? Theme.danger : Theme.textSecondary)
                         }
                         .buttonStyle(.plain)
-                        Button { editingFood = food } label: {
+                        Button { resignKeyboard(); editingFood = food } label: {
                             Image(systemName: "info.circle").foregroundStyle(Theme.textSecondary)
                         }
                         .buttonStyle(.plain)
@@ -378,7 +397,7 @@ struct FoodListPickerView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { showCreateFood = true } label: { Label("新建自定义食物", systemImage: "plus") }
+                Button { resignKeyboard(); showCreateFood = true } label: { Label("新建自定义食物", systemImage: "plus") }
             }
         }
         .searchable(text: $search, prompt: "搜索食物名称或分类")
@@ -470,7 +489,7 @@ struct FoodEditorView: View {
             .navigationTitle(existing == nil ? "新建食物" : "编辑食物")
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismissAfterKeyboard { dismiss() } } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") { save() }
                         .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || (Double(caloriesText) ?? -1) < 0)
@@ -525,14 +544,14 @@ struct FoodEditorView: View {
             ))
         }
         saveContext(modelContext)
-        dismiss()
+        dismissAfterKeyboard { dismiss() }
     }
 
     @MainActor
     private func deleteExisting() {
         if let f = existing { modelContext.delete(f) }
         saveContext(modelContext)
-        dismiss()
+        dismissAfterKeyboard { dismiss() }
     }
 }
 
@@ -691,7 +710,7 @@ struct RecipeEditorView: View {
             .navigationTitle(existing == nil ? "新建食谱" : "编辑食谱")
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismissAfterKeyboard { dismiss() } } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") { save() }.disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
@@ -728,6 +747,7 @@ struct RecipeEditorView: View {
         item.recipe = recipe
         recipe.items.append(item)
         if !isNew { modelContext.insert(item); saveContext(modelContext) }
+        resignKeyboard()
         showFoodPicker = false
     }
 
@@ -753,13 +773,13 @@ struct RecipeEditorView: View {
             for item in draft.items { item.recipe = draft; modelContext.insert(item) }
             saveContext(modelContext)
         }
-        dismiss()
+        dismissAfterKeyboard { dismiss() }
     }
 
     @MainActor
     private func deleteExisting() {
         if let ex = existing { modelContext.delete(ex) }
         saveContext(modelContext)
-        dismiss()
+        dismissAfterKeyboard { dismiss() }
     }
 }

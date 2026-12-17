@@ -416,7 +416,7 @@ struct PlanEditorView: View {
             .navigationTitle(existing == nil ? "新建计划" : "编辑计划")
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismissAfterKeyboard { dismiss() } } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") { save() }.disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
@@ -438,7 +438,7 @@ struct PlanEditorView: View {
             modelContext.insert(WorkoutPlan(name: trimmed, goalNote: goalNote.isEmpty ? nil : goalNote))
         }
         saveContext(modelContext)
-        dismiss()
+        dismissAfterKeyboard { dismiss() }
     }
 }
 
@@ -495,7 +495,7 @@ struct DayEditorView: View {
                     for i in offsets { remove(pe: sorted[i]) }
                 }
                 .onMove { indices, dest in move(indices: indices, to: dest) }
-                Button { showExercisePicker = true } label: { Label("添加动作", systemImage: "plus") }
+                Button { resignKeyboard(); showExercisePicker = true } label: { Label("添加动作", systemImage: "plus") }
             } header: { Text("动作（左滑删除，长按拖动排序）") }
 
             Section {
@@ -507,7 +507,7 @@ struct DayEditorView: View {
         .navigationTitle("编辑训练日")
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } }
+            ToolbarItem(placement: .confirmationAction) { Button("完成") { dismissAfterKeyboard { dismiss() } } }
             ToolbarItem(placement: .topBarTrailing) { EditButton() }
         }
         .sheet(isPresented: $showExercisePicker) {
@@ -575,7 +575,7 @@ struct DayEditorView: View {
         plan.days.removeAll { $0.id == day.id }
         modelContext.delete(day)
         saveContext(modelContext)
-        dismiss()
+        dismissAfterKeyboard { dismiss() }
     }
 }
 
@@ -622,7 +622,7 @@ struct PlanExerciseEditorView: View {
             .navigationTitle("配置动作")
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismissAfterKeyboard { dismiss() } } }
                 ToolbarItem(placement: .confirmationAction) { Button("保存") { save() } }
             }
             .onAppear {
@@ -652,7 +652,7 @@ struct PlanExerciseEditorView: View {
         planExercise.restSeconds = hasRest ? Int(restText) : nil
         planExercise.notes = notes.isEmpty ? nil : notes
         saveContext(modelContext)
-        dismiss()
+        dismissAfterKeyboard { dismiss() }
     }
 }
 
@@ -675,7 +675,7 @@ struct ExercisePickerList: View {
                 if !items.isEmpty {
                     Section(group.rawValue) {
                         ForEach(items, id: \.id) { ex in
-                            Button { onSelect(ex) } label: {
+                            Button { resignKeyboard(); onSelect(ex) } label: {
                                 HStack {
                                     Text(ex.name).foregroundStyle(Theme.textPrimary)
                                     if ex.isCustom {
@@ -722,7 +722,7 @@ struct ExerciseLibraryView: View {
                     Section {
                         ForEach(items, id: \.id) { ex in
                             HStack {
-                                Button { editing = ex } label: {
+                                Button { resignKeyboard(); editing = ex } label: {
                                     HStack {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(ex.name).foregroundStyle(Theme.textPrimary)
@@ -737,7 +737,7 @@ struct ExerciseLibraryView: View {
                                     }
                                 }
                                 Spacer()
-                                Button { historyExercise = ex } label: {
+                                Button { resignKeyboard(); historyExercise = ex } label: {
                                     Image(systemName: "chart.line.uptrend.xyaxis")
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(Theme.accent)
@@ -758,7 +758,7 @@ struct ExerciseLibraryView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { showCreate = true } label: { Image(systemName: "plus") }
+                Button { resignKeyboard(); showCreate = true } label: { Image(systemName: "plus") }
             }
         }
         .searchable(text: $search, prompt: "搜索动作或肌群")
@@ -809,7 +809,7 @@ struct ExerciseEditorView: View {
             .navigationTitle(existing == nil ? "新建动作" : "编辑动作")
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismissAfterKeyboard { dismiss() } } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") { save() }.disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
@@ -852,14 +852,14 @@ struct ExerciseEditorView: View {
             ))
         }
         saveContext(modelContext)
-        dismiss()
+        dismissAfterKeyboard { dismiss() }
     }
 
     @MainActor
     private func deleteExisting() {
         if let ex = existing { modelContext.delete(ex) }
         saveContext(modelContext)
-        dismiss()
+        dismissAfterKeyboard { dismiss() }
     }
 }
 
@@ -1253,13 +1253,13 @@ struct SetEditSheet: View {
                 set.weightKg = max(0, weight)
                 set.reps = max(0, reps)
                 saveContext(modelContext)
-                dismiss()
+                dismissAfterKeyboard { dismiss() }
             } label: {
                 Text("保存修改").font(.headline.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 13)
                     .foregroundStyle(Color.black).background(RoundedRectangle(cornerRadius: 12).fill(Theme.accent))
             }
             .buttonStyle(PressableButtonStyle())
-            Button(role: .destructive) { onDelete(); dismiss() } label: {
+            Button(role: .destructive) { onDelete(); dismissAfterKeyboard { dismiss() } } label: {
                 Label("删除本组", systemImage: "trash").frame(maxWidth: .infinity)
             }
             Spacer()
@@ -1378,7 +1378,7 @@ struct ActiveWorkoutView: View {
         }
         WorkoutService.finish(session, in: modelContext)
         saveContext(modelContext)
-        dismiss()
+        dismissAfterKeyboard { dismiss() }
     }
 }
 
@@ -1426,7 +1426,7 @@ struct SessionDetailView: View {
                 }
 
                 if !session.isFinished {
-                    Button { onContinue(); dismiss() } label: {
+                    Button { resignKeyboard(); onContinue(); dismiss() } label: {
                         Label("继续训练", systemImage: "play.circle.fill")
                             .frame(maxWidth: .infinity).padding(.vertical, 14)
                             .foregroundStyle(Color.black)
@@ -1458,6 +1458,6 @@ struct SessionDetailView: View {
     private func deleteSession() {
         modelContext.delete(session)
         saveContext(modelContext)
-        dismiss()
+        dismissAfterKeyboard { dismiss() }
     }
 }
