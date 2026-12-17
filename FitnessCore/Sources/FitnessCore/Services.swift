@@ -235,11 +235,12 @@ public enum WorkoutService {
     @MainActor
     @discardableResult
     public static func addExercise(
-        to session: WorkoutSession, exercise: Exercise, in context: ModelContext
+        to session: WorkoutSession, exercise: Exercise, in context: ModelContext, now: Date = Date()
     ) -> WorkoutExerciseEntry {
         let entry = WorkoutExerciseEntry(
             exerciseID: exercise.id, exerciseNameSnapshot: exercise.name,
-            primaryMuscleSnapshot: exercise.primaryMuscle, sortOrder: session.entries.count
+            primaryMuscleSnapshot: exercise.primaryMuscle, sortOrder: session.entries.count,
+            startedAt: now
         )
         entry.session = session
         session.entries.append(entry)
@@ -263,6 +264,7 @@ public enum WorkoutService {
                 primaryMuscleSnapshot: planExercise.primaryMuscleSnapshot,
                 sortOrder: index,
                 targetRestSeconds: planExercise.restSeconds
+                // startedAt 留空：计划动作的计时起点取第一组记录时间，避免把前面动作的时间算进来
             )
             entry.session = session
             session.entries.append(entry)
@@ -288,6 +290,21 @@ public enum WorkoutService {
             }
         }
         return []
+    }
+
+    /// 点“完成本动作”：锁定该动作（不可再变动），结束其计时器——用时定格，
+    /// 最后一组记录到完成时刻的休息秒存入 restSecondsAfter（>6 小时视为隔天续练不计）。
+    /// 已完成则不重复处理。
+    @MainActor
+    public static func completeExercise(_ entry: WorkoutExerciseEntry, in context: ModelContext, now: Date = Date()) {
+        guard !entry.isCompleted else { return }
+        entry.isCompleted = true
+        entry.completedAt = now
+        let lastRecorded = entry.sets.compactMap(\.recordedAt).max()
+        var rest = restSeconds(from: lastRecorded, to: now)
+        if let r = rest, r > 6 * 3600 { rest = nil }
+        entry.restSecondsAfter = rest
+        try? context.save()
     }
 
     @MainActor

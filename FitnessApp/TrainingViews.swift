@@ -861,6 +861,7 @@ struct EntryEditorCard: View {
     @State private var initialized = false
     @State private var editingSet: WorkoutSet?
     @State private var loggedPulse = 0
+    @State private var showCompleteConfirm = false
 
     private var sortedSets: [WorkoutSet] { entry.sets.sorted(by: { $0.setIndex < $1.setIndex }) }
 
@@ -870,9 +871,16 @@ struct EntryEditorCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.exerciseNameSnapshot).font(.headline).foregroundStyle(Theme.textPrimary)
                     Text(entry.primaryMuscleSnapshot).font(.caption).foregroundStyle(Theme.textSecondary)
+                    actionTimer
                 }
                 Spacer()
-                if !sortedSets.isEmpty {
+                if entry.isCompleted {
+                    Label("已完成", systemImage: "checkmark.seal.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.black)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(Capsule().fill(Theme.accent))
+                } else if !sortedSets.isEmpty {
                     Text("已记 \(sortedSets.count) 组")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Theme.accent)
@@ -881,40 +889,57 @@ struct EntryEditorCard: View {
                 }
             }
 
-            if sortedSets.isEmpty, let first = suggestion.first {
-                Text("上次第一组 \(fmt(first.weightKg))kg × \(first.reps) 次，练完点下方记录")
-                    .font(.caption).foregroundStyle(Theme.textSecondary)
-            }
+            if entry.isCompleted {
+                completedSection
+            } else {
+                if sortedSets.isEmpty, let first = suggestion.first {
+                    Text("上次第一组 \(fmt(first.weightKg))kg × \(first.reps) 次，练完点下方记录")
+                        .font(.caption).foregroundStyle(Theme.textSecondary)
+                }
 
-            if !sortedSets.isEmpty {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 8)], spacing: 8) {
-                    ForEach(Array(sortedSets.enumerated()), id: \.offset) { idx, set in
-                        Button { editingSet = set } label: {
-                            Text("\(idx + 1). \(fmt(set.weightKg))kg×\(set.reps)" + (set.restSecondsBefore.map { " · 休\($0)秒" } ?? ""))
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(Theme.textPrimary)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 8)
-                                .background(RoundedRectangle(cornerRadius: 10).fill(Theme.accent.opacity(0.16)))
+                if !sortedSets.isEmpty {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 8)], spacing: 8) {
+                        ForEach(Array(sortedSets.enumerated()), id: \.offset) { idx, set in
+                            Button { editingSet = set } label: {
+                                Text("\(idx + 1). \(fmt(set.weightKg))kg×\(set.reps)" + (set.restSecondsBefore.map { " · 休\($0)秒" } ?? ""))
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(Theme.textPrimary)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 8)
+                                    .background(RoundedRectangle(cornerRadius: 10).fill(Theme.accent.opacity(0.16)))
+                            }
+                            .buttonStyle(PressableButtonStyle())
                         }
-                        .buttonStyle(PressableButtonStyle())
+                    }
+                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: sortedSets.count)
+                }
+
+                restBanner
+
+                loggerPanel
+
+                HStack(spacing: 10) {
+                    Button(role: .destructive) { deleteLastSet() } label: {
+                        Label("删最后一组", systemImage: "delete.left").font(.caption.weight(.semibold))
+                    }
+                    .disabled(sortedSets.isEmpty)
+                    Spacer()
+                    if !sortedSets.isEmpty {
+                        Text("点已记组可修改").font(.caption2).foregroundStyle(Theme.textSecondary)
                     }
                 }
-                .animation(.spring(response: 0.4, dampingFraction: 0.8), value: sortedSets.count)
-            }
 
-            restBanner
-
-            loggerPanel
-
-            HStack(spacing: 10) {
-                Button(role: .destructive) { deleteLastSet() } label: {
-                    Label("删最后一组", systemImage: "delete.left").font(.caption.weight(.semibold))
-                }
-                .disabled(sortedSets.isEmpty)
-                Spacer()
-                if !sortedSets.isEmpty {
-                    Text("点已记组可修改").font(.caption2).foregroundStyle(Theme.textSecondary)
+                if entry.session?.isFinished != true {
+                    Button { showCompleteConfirm = true } label: {
+                        Label("完成本动作", systemImage: "flag.checkered")
+                            .font(.headline.weight(.semibold))
+                            .frame(maxWidth: .infinity).padding(.vertical, 12)
+                            .foregroundStyle(Theme.accent)
+                            .background(RoundedRectangle(cornerRadius: 14).stroke(Theme.accent.opacity(0.55)))
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                    .disabled(sortedSets.isEmpty)
+                    .opacity(sortedSets.isEmpty ? 0.4 : 1)
                 }
             }
         }
@@ -925,6 +950,65 @@ struct EntryEditorCard: View {
             SetEditSheet(set: set) { deleteSet(set) }
                 .presentationDetents([.medium])
         }
+        .alert("完成本动作？", isPresented: $showCompleteConfirm) {
+            Button("取消", role: .cancel) {}
+            Button("完成本动作") { completeCurrentExercise() }
+        } message: {
+            Text("完成后该动作不可再修改，计时器将停止并定格用时。")
+        }
+    }
+
+    /// 动作计时：进行中实时累计；点“完成本动作”后定格，不再走字。
+    @ViewBuilder
+    private var actionTimer: some View {
+        if !entry.isCompleted, entry.session?.isFinished == false,
+           let start = entry.startedAt ?? sortedSets.first?.recordedAt {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                let elapsed = max(0, Int(context.date.timeIntervalSince(start)))
+                Label(formatClock(elapsed), systemImage: "timer")
+                    .font(.caption2).foregroundStyle(Theme.textSecondary)
+                    .monospacedDigit()
+            }
+        }
+    }
+
+    /// 已完成的动作：组标签只读，显示定格用时与末组后休息，不可再变动。
+    @ViewBuilder
+    private var completedSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !sortedSets.isEmpty {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 8)], spacing: 8) {
+                    ForEach(Array(sortedSets.enumerated()), id: \.offset) { idx, set in
+                        Text("\(idx + 1). \(fmt(set.weightKg))kg×\(set.reps)" + (set.restSecondsBefore.map { " · 休\($0)秒" } ?? ""))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.textPrimary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(RoundedRectangle(cornerRadius: 10).fill(Theme.accent.opacity(0.16)))
+                    }
+                }
+            }
+            HStack(spacing: 14) {
+                if let duration = entry.durationSeconds {
+                    Label("用时 \(formatClock(duration))", systemImage: "timer")
+                        .font(.caption.weight(.semibold)).foregroundStyle(Theme.textPrimary).monospacedDigit()
+                }
+                if let rest = entry.restSecondsAfter {
+                    Label("末组后休息 \(rest) 秒", systemImage: "hourglass")
+                        .font(.caption).foregroundStyle(Theme.textSecondary).monospacedDigit()
+                }
+                Spacer()
+                Label("已锁定", systemImage: "lock.fill")
+                    .font(.caption2).foregroundStyle(Theme.textSecondary)
+            }
+        }
+        .transition(.opacity.combined(with: .scale(scale: 0.98)))
+    }
+
+    @MainActor
+    private func completeCurrentExercise() {
+        WorkoutService.completeExercise(entry, in: modelContext)
+        loggedPulse += 1
     }
 
     private var loggerPanel: some View {
@@ -1068,6 +1152,7 @@ struct EntryEditorCard: View {
 
     @MainActor
     private func logSet() {
+        guard !entry.isCompleted else { return }
         let now = Date()
         let nextIndex = sortedSets.count
         // 休息秒数 = 上一组记录时间到本组记录时间的间隔（隔天续练超过 6 小时不计）
@@ -1096,6 +1181,7 @@ struct EntryEditorCard: View {
 
     @MainActor
     private func deleteSet(_ set: WorkoutSet) {
+        guard !entry.isCompleted else { return }
         entry.sets.removeAll { $0.id == set.id }
         modelContext.delete(set)
         normalize()

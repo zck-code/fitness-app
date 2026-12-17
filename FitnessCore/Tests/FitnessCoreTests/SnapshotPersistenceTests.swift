@@ -146,6 +146,47 @@ final class SnapshotPersistenceTests: XCTestCase {
         XCTAssertNil(WorkoutService.restSeconds(from: date, to: date))
     }
 
+    func testCompleteExerciseLocksAndEndsTimer() throws {
+        let ctx = container.mainContext
+        let exercise = Exercise(name: "上斜卧推", primaryMuscle: "胸肌")
+        ctx.insert(exercise)
+        let t0 = Date(timeIntervalSince1970: 1_700_000_000)
+        let session = WorkoutService.startBlank(title: "胸部", in: ctx, now: t0)
+        let entry = WorkoutService.addExercise(to: session, exercise: exercise, in: ctx, now: t0)
+        XCTAssertEqual(entry.startedAt, t0)
+        XCTAssertFalse(entry.isCompleted)
+        // 两组：第 1 组 t0+60 记，组间休息 80 秒，第 2 组 t0+140 记
+        let s1 = WorkoutSet(setIndex: 0, weightKg: 50, reps: 10, recordedAt: t0.addingTimeInterval(60))
+        let s2 = WorkoutSet(setIndex: 1, weightKg: 50, reps: 8, recordedAt: t0.addingTimeInterval(140), restSecondsBefore: 80)
+        for s in [s1, s2] { s.entry = entry; entry.sets.append(s); ctx.insert(s) }
+        try ctx.save()
+
+        // t0+230 点完成本动作：末组后休息 90 秒，动作总用时 230 秒
+        WorkoutService.completeExercise(entry, in: ctx, now: t0.addingTimeInterval(230))
+        XCTAssertTrue(entry.isCompleted)
+        XCTAssertEqual(entry.completedAt, t0.addingTimeInterval(230))
+        XCTAssertEqual(entry.restSecondsAfter, 90)
+        XCTAssertEqual(entry.durationSeconds, 230)
+
+        // 重复点击不覆盖已定格数据
+        WorkoutService.completeExercise(entry, in: ctx, now: t0.addingTimeInterval(999))
+        XCTAssertEqual(entry.completedAt, t0.addingTimeInterval(230))
+        XCTAssertEqual(entry.restSecondsAfter, 90)
+    }
+
+    func testCompleteExerciseWithoutSetsHasNoRestAfter() throws {
+        let ctx = container.mainContext
+        let exercise = Exercise(name: "器械肩推", primaryMuscle: "三角肌")
+        ctx.insert(exercise)
+        let t0 = Date(timeIntervalSince1970: 1_700_000_000)
+        let session = WorkoutService.startBlank(title: "肩部", in: ctx, now: t0)
+        let entry = WorkoutService.addExercise(to: session, exercise: exercise, in: ctx, now: t0)
+        WorkoutService.completeExercise(entry, in: ctx, now: t0.addingTimeInterval(120))
+        XCTAssertTrue(entry.isCompleted)
+        XCTAssertNil(entry.restSecondsAfter)
+        XCTAssertEqual(entry.durationSeconds, 120)
+    }
+
     func testPersistenceAcrossContainers() throws {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("fitness-test-\(UUID().uuidString).store")

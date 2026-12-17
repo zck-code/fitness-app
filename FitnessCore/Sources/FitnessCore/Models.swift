@@ -173,6 +173,13 @@ public final class WorkoutExerciseEntry {
     public var sortOrder: Int
     /// 从计划开始时带入的目标组间休息秒数（仅计划来源有），用于休息计时提示。
     public var targetRestSeconds: Int?
+    /// 动作加入训练的时间（动作计时起点）；旧数据为 nil。
+    public var startedAt: Date?
+    /// 点“完成本动作”后锁定：不可再改组或增删，计时器定格。
+    public var isCompleted: Bool = false
+    public var completedAt: Date?
+    /// 最后一组记录到点“完成本动作”之间的休息秒数（>6 小时不计）；无记录组为 nil。
+    public var restSecondsAfter: Int?
     public var session: WorkoutSession?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSet.entry)
     public var sets: [WorkoutSet] = []
@@ -180,7 +187,8 @@ public final class WorkoutExerciseEntry {
     public init(
         id: UUID = UUID(), exerciseID: UUID? = nil,
         exerciseNameSnapshot: String, primaryMuscleSnapshot: String, sortOrder: Int = 0,
-        targetRestSeconds: Int? = nil
+        targetRestSeconds: Int? = nil, startedAt: Date? = nil,
+        isCompleted: Bool = false, completedAt: Date? = nil, restSecondsAfter: Int? = nil
     ) {
         self.id = id
         self.exerciseID = exerciseID
@@ -188,6 +196,18 @@ public final class WorkoutExerciseEntry {
         self.primaryMuscleSnapshot = primaryMuscleSnapshot
         self.sortOrder = sortOrder
         self.targetRestSeconds = targetRestSeconds
+        self.startedAt = startedAt
+        self.isCompleted = isCompleted
+        self.completedAt = completedAt
+        self.restSecondsAfter = restSecondsAfter
+    }
+
+    /// 动作总用时（完成时间 − 计时起点）；起点为加入训练时间，计划动作则取第一组记录时间。
+    /// 未完成或无起点数据为 nil。
+    public var durationSeconds: Int? {
+        let start = startedAt ?? sets.compactMap(\.recordedAt).min()
+        guard let start, let completedAt, completedAt > start else { return nil }
+        return Int(completedAt.timeIntervalSince(start))
     }
 
     public var volume: Double {
