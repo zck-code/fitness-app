@@ -96,7 +96,8 @@ struct DietView: View {
             .buttonStyle(.bordered).tint(Theme.lime)
             DatePicker("日期", selection: $selectedDate, in: ...Date(), displayedComponents: .date)
                 .labelsHidden()
-                .overlay(Text(dateFull(selectedDate)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.textPrimary).allowsHitTesting(false))
+                .opacity(0.02)
+                .overlay(Text(dateNavLabel(selectedDate)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.textPrimary).lineLimit(1).allowsHitTesting(false))
                 .frame(maxWidth: .infinity)
                 .environment(\.colorScheme, .dark)
             Button { selectedDate = Calendar.current.date(byAdding: .day, value: 1, to: selectedDate) ?? selectedDate } label: {

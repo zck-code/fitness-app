@@ -61,6 +61,13 @@ func dateShort(_ date: Date) -> String {
     return f.string(from: date)
 }
 
+func dateNavLabel(_ date: Date) -> String {
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "zh_CN")
+    f.dateFormat = "M月d日 E"
+    return f.string(from: date)
+}
+
 func dateFull(_ date: Date) -> String {
     let f = DateFormatter()
     f.locale = Locale(identifier: "zh_CN")
