@@ -209,6 +209,19 @@ private extension DietItem {
 // MARK: - 训练服务
 
 public enum WorkoutService {
+    /// 新建训练的默认名称：如「12月17日胸部+二头当日训练」（日期 + 部位 + 当日训练）。
+    public static func defaultTitle(bodyPart: String, date: Date = Date(), calendar: Calendar = .current) -> String {
+        let month = calendar.component(.month, from: date)
+        let day = calendar.component(.day, from: date)
+        return "\(month)月\(day)日\(bodyPart)当日训练"
+    }
+
+    /// 组间休息秒数：上一组记录时间到本组记录时间的差值；无起点或时间未前进时为 nil。
+    public static func restSeconds(from: Date?, to: Date) -> Int? {
+        guard let from, to > from else { return nil }
+        return Int(to.timeIntervalSince(from))
+    }
+
     @MainActor
     public static func startBlank(title: String, in context: ModelContext, now: Date = Date()) -> WorkoutSession {
         let session = WorkoutSession(
@@ -248,7 +261,8 @@ public enum WorkoutService {
                 exerciseID: planExercise.exerciseID,
                 exerciseNameSnapshot: planExercise.exerciseNameSnapshot,
                 primaryMuscleSnapshot: planExercise.primaryMuscleSnapshot,
-                sortOrder: index
+                sortOrder: index,
+                targetRestSeconds: planExercise.restSeconds
             )
             entry.session = session
             session.entries.append(entry)

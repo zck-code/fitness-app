@@ -5,6 +5,15 @@ import FitnessCore
 @MainActor
 func saveContext(_ ctx: ModelContext) { try? ctx.save() }
 
+/// 秒数 → 时钟文本（<1小时为 mm:ss，否则 h:mm:ss）
+private func formatClock(_ totalSeconds: Int) -> String {
+    let s = max(0, totalSeconds)
+    let h = s / 3600, m = (s % 3600) / 60, sec = s % 60
+    return h > 0
+        ? String(format: "%d:%02d:%02d", h, m, sec)
+        : String(format: "%02d:%02d", m, sec)
+}
+
 // MARK: - 训练首页
 
 struct TrainingView: View {
@@ -18,7 +27,7 @@ struct TrainingView: View {
     @State private var selectedPlan: WorkoutPlan?
     @State private var showPlanEditor = false
     @State private var showLibrary = false
-    @State private var showStartBlankConfirm = false
+    @State private var showNewWorkoutSheet = false
 
     private var inProgress: [WorkoutSession] { sessions.filter { !$0.isFinished } }
     private var finished: [WorkoutSession] { sessions.filter { $0.isFinished } }
@@ -63,12 +72,13 @@ struct TrainingView: View {
             .sheet(isPresented: $showLibrary) {
                 NavigationStack { ExerciseLibraryView() }
             }
-            .confirmationDialog("开始一次空白训练？", isPresented: $showStartBlankConfirm, titleVisibility: .visible) {
-                Button("开始训练") { startBlank() }
-                Button("取消", role: .cancel) {}
-            } message: {
-                Text("将创建一条新的训练记录，可在训练中随时添加动作。")
+            .sheet(isPresented: $showNewWorkoutSheet) {
+                NewWorkoutSheetView { bodyPart in
+                    startNew(bodyPart: bodyPart)
+                }
+                .presentationDetents([.medium])
             }
+
         }
     }
 
@@ -77,11 +87,11 @@ struct TrainingView: View {
             Text("开始训练")
                 .font(.headline).foregroundStyle(Theme.textPrimary)
             HStack(spacing: 12) {
-                PressableCard(action: { showStartBlankConfirm = true }) {
+                PressableCard(action: { showNewWorkoutSheet = true }) {
                     VStack(alignment: .leading, spacing: 8) {
                         Image(systemName: "plus.dumbbell").font(.title3).foregroundStyle(Theme.accent)
-                        Text("空白训练").font(.headline).foregroundStyle(Theme.textPrimary)
-                        Text("自由添加动作与组数").font(.caption).foregroundStyle(Theme.textSecondary)
+                        Text("新建训练").font(.headline).foregroundStyle(Theme.textPrimary)
+                        Text("选部位，自动生成训练名称").font(.caption).foregroundStyle(Theme.textSecondary)
                     }
                     .padding(16).frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 20).fill(Theme.card))
@@ -190,10 +200,65 @@ struct TrainingView: View {
     }
 
     @MainActor
-    private func startBlank() {
-        let session = WorkoutService.startBlank(title: "空白训练", in: modelContext)
+    private func startNew(bodyPart: String) {
+        let title = WorkoutService.defaultTitle(bodyPart: bodyPart)
+        let session = WorkoutService.startBlank(title: title, in: modelContext)
         saveContext(modelContext)
         activeSession = session
+    }
+}
+
+// MARK: - 创建训练（选择部位）
+
+struct NewWorkoutSheetView: View {
+    @Environment(\.dismiss) private var dismiss
+    var onSelect: (String) -> Void
+
+    private let options: [(part: String, sub: String, icon: String, tint: Color)] = [
+        ("胸部+二头", "胸肌 · 二头肌", "dumbbell.fill", Theme.accent),
+        ("背部+三头", "背部 · 三头肌", "flame.fill", Theme.amber),
+        ("肩部", "三角肌", "bolt.fill", Theme.danger),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("创建训练").font(.title2.weight(.bold)).foregroundStyle(Theme.textPrimary)
+                Text("选择今天练的部位，名称自动生成，训练中可添加任意动作")
+                    .font(.caption).foregroundStyle(Theme.textSecondary)
+            }
+            ForEach(options, id: \.part) { option in
+                Button {
+                    onSelect(option.part)
+                    dismiss()
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: option.icon)
+                            .font(.headline)
+                            .foregroundStyle(option.tint)
+                            .frame(width: 44, height: 44)
+                            .background(Circle().fill(option.tint.opacity(0.16)))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(option.part).font(.headline).foregroundStyle(Theme.textPrimary)
+                            Text(option.sub).font(.caption).foregroundStyle(Theme.textSecondary)
+                            Text(WorkoutService.defaultTitle(bodyPart: option.part))
+                                .font(.caption2).foregroundStyle(option.tint)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.bold)).foregroundStyle(Theme.textSecondary)
+                    }
+                    .padding(14)
+                    .background(RoundedRectangle(cornerRadius: 16).fill(Theme.cardRaised))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.stroke))
+                }
+                .buttonStyle(PressableButtonStyle())
+            }
+            Spacer()
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .appBackground()
     }
 }
 
@@ -825,7 +890,7 @@ struct EntryEditorCard: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 8)], spacing: 8) {
                     ForEach(Array(sortedSets.enumerated()), id: \.offset) { idx, set in
                         Button { editingSet = set } label: {
-                            Text("\(idx + 1). \(fmt(set.weightKg))kg×\(set.reps)")
+                            Text("\(idx + 1). \(fmt(set.weightKg))kg×\(set.reps)" + (set.restSecondsBefore.map { " · 休\($0)秒" } ?? ""))
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(Theme.textPrimary)
                                 .frame(maxWidth: .infinity)
@@ -837,6 +902,8 @@ struct EntryEditorCard: View {
                 }
                 .animation(.spring(response: 0.4, dampingFraction: 0.8), value: sortedSets.count)
             }
+
+            restBanner
 
             loggerPanel
 
@@ -953,10 +1020,63 @@ struct EntryEditorCard: View {
         }
     }
 
+    /// 组间休息计时条：上一组点记录起实时累计，记完下一组自动停表并把秒数存到新组上。
+    /// 仅进行中的训练显示；超过 6 小时视为隔天续练，不再计入休息。
+    @ViewBuilder
+    private var restBanner: some View {
+        if entry.session?.isFinished == false,
+           let recordedAt = sortedSets.last?.recordedAt {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                let elapsed = max(0, Int(context.date.timeIntervalSince(recordedAt)))
+                let target = entry.targetRestSeconds.flatMap { $0 > 0 ? $0 : nil }
+                let overTarget = target.map { elapsed > $0 } ?? false
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "timer")
+                            .foregroundStyle(overTarget ? Theme.amber : Theme.accent)
+                        Text("组间休息 \(formatClock(elapsed))")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(Theme.textPrimary)
+                            .monospacedDigit()
+                        if let target {
+                            Text(overTarget ? "已超过目标 \(formatClock(target))" : "目标 \(formatClock(target))")
+                                .font(.caption).foregroundStyle(overTarget ? Theme.amber : Theme.textSecondary)
+                        }
+                        Spacer()
+                        Text("练完点记录停表").font(.caption2).foregroundStyle(Theme.textSecondary)
+                    }
+                    if let target, target > 0 {
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Theme.card).frame(height: 6)
+                                Capsule()
+                                    .fill(overTarget ? Theme.amber : Theme.accent)
+                                    .frame(width: geo.size.width * min(Double(elapsed) / Double(target), 1), height: 6)
+                            }
+                        }
+                        .frame(height: 6)
+                        .animation(.linear(duration: 0.5), value: elapsed)
+                    }
+                }
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 14).fill(Theme.accent.opacity(0.10)))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.accent.opacity(0.25)))
+                .transition(.opacity.combined(with: .scale(scale: 0.98)))
+            }
+        }
+    }
+
     @MainActor
     private func logSet() {
+        let now = Date()
         let nextIndex = sortedSets.count
-        let set = WorkoutSet(setIndex: nextIndex, weightKg: max(0, currentWeight), reps: max(0, currentReps))
+        // 休息秒数 = 上一组记录时间到本组记录时间的间隔（隔天续练超过 6 小时不计）
+        var rest = WorkoutService.restSeconds(from: sortedSets.last?.recordedAt, to: now)
+        if let r = rest, r > 6 * 3600 { rest = nil }
+        let set = WorkoutSet(
+            setIndex: nextIndex, weightKg: max(0, currentWeight), reps: max(0, currentReps),
+            recordedAt: now, restSecondsBefore: rest
+        )
         set.entry = entry
         entry.sets.append(set)
         modelContext.insert(set)
@@ -1007,6 +1127,10 @@ struct SetEditSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text("修改本组").font(.headline).foregroundStyle(Theme.textPrimary)
+            if let rest = set.restSecondsBefore {
+                Label("本组前组间休息 \(formatClock(rest))（\(rest) 秒）", systemImage: "timer")
+                    .font(.caption).foregroundStyle(Theme.textSecondary)
+            }
             HStack {
                 Text("重量").foregroundStyle(Theme.textPrimary)
                 Spacer()

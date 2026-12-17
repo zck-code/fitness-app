@@ -186,7 +186,7 @@ struct HomeView: View {
                 HStack(spacing: 12) {
                     Image(systemName: "dumbbell")
                         .foregroundStyle(Theme.textSecondary)
-                    Text("还没有训练记录，从一次空白训练开始吧")
+                    Text("还没有训练记录，从一次新建训练开始吧")
                         .font(.subheadline)
                         .foregroundStyle(Theme.textSecondary)
                 }

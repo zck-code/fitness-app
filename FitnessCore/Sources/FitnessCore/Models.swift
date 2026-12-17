@@ -171,19 +171,23 @@ public final class WorkoutExerciseEntry {
     public var exerciseNameSnapshot: String
     public var primaryMuscleSnapshot: String
     public var sortOrder: Int
+    /// 从计划开始时带入的目标组间休息秒数（仅计划来源有），用于休息计时提示。
+    public var targetRestSeconds: Int?
     public var session: WorkoutSession?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSet.entry)
     public var sets: [WorkoutSet] = []
 
     public init(
         id: UUID = UUID(), exerciseID: UUID? = nil,
-        exerciseNameSnapshot: String, primaryMuscleSnapshot: String, sortOrder: Int = 0
+        exerciseNameSnapshot: String, primaryMuscleSnapshot: String, sortOrder: Int = 0,
+        targetRestSeconds: Int? = nil
     ) {
         self.id = id
         self.exerciseID = exerciseID
         self.exerciseNameSnapshot = exerciseNameSnapshot
         self.primaryMuscleSnapshot = primaryMuscleSnapshot
         self.sortOrder = sortOrder
+        self.targetRestSeconds = targetRestSeconds
     }
 
     public var volume: Double {
@@ -198,14 +202,20 @@ public final class WorkoutSet {
     public var weightKg: Double
     public var reps: Int
     public var notes: String?
+    /// 点“完成本组并记录”的时间点；用于组间休息计时。
+    public var recordedAt: Date?
+    /// 本组前的组间休息秒数（上一组记录时间 → 本组记录时间的差值）；第一组或旧数据为 nil。
+    public var restSecondsBefore: Int?
     public var entry: WorkoutExerciseEntry?
 
-    public init(id: UUID = UUID(), setIndex: Int, weightKg: Double, reps: Int, notes: String? = nil) {
+    public init(id: UUID = UUID(), setIndex: Int, weightKg: Double, reps: Int, notes: String? = nil, recordedAt: Date? = nil, restSecondsBefore: Int? = nil) {
         self.id = id
         self.setIndex = setIndex
         self.weightKg = weightKg
         self.reps = reps
         self.notes = notes
+        self.recordedAt = recordedAt
+        self.restSecondsBefore = restSecondsBefore
     }
 
     public var volume: Double { weightKg * Double(reps) }

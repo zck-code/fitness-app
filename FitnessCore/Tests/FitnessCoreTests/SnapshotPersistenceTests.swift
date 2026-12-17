@@ -111,7 +111,7 @@ final class SnapshotPersistenceTests: XCTestCase {
         day.plan = plan; plan.days.append(day)
         let planExercise = PlanExercise(
             exerciseID: exercise.id, exerciseNameSnapshot: exercise.name,
-            primaryMuscleSnapshot: "胸肌", targetSets: 3, targetRepsMin: 8, targetRepsMax: 12
+            primaryMuscleSnapshot: "胸肌", targetSets: 3, targetRepsMin: 8, targetRepsMax: 12, restSeconds: 90
         )
         planExercise.planDay = day; day.planExercises.append(planExercise)
         ctx.insert(plan); ctx.insert(day); ctx.insert(planExercise)
@@ -121,11 +121,29 @@ final class SnapshotPersistenceTests: XCTestCase {
         // 新逻辑：从计划开始不预建组，练完一组记一组；上次表现由 lastPerformanceSets 提供建议值
         XCTAssertEqual(second.entries.count, 1)
         XCTAssertEqual(second.entries.first?.sets.count, 0)
+        XCTAssertEqual(second.entries.first?.targetRestSeconds, 90)
         let last = WorkoutService.lastPerformanceSets(
             exerciseID: exercise.id, exerciseName: exercise.name, in: ctx
         )
         XCTAssertEqual(last.map(\.reps), [10, 10, 8])
         XCTAssertEqual(last.map(\.weightKg), [50, 50, 50])
+    }
+
+    func testDefaultTitleAndRestSeconds() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        let date = cal.date(from: DateComponents(year: 2026, month: 12, day: 17, hour: 18))!
+        XCTAssertEqual(
+            WorkoutService.defaultTitle(bodyPart: "胸部+二头", date: date, calendar: cal),
+            "12月17日胸部+二头当日训练"
+        )
+        XCTAssertEqual(
+            WorkoutService.defaultTitle(bodyPart: "肩部", date: date, calendar: cal),
+            "12月17日肩部当日训练"
+        )
+        XCTAssertEqual(WorkoutService.restSeconds(from: date, to: date.addingTimeInterval(95)), 95)
+        XCTAssertNil(WorkoutService.restSeconds(from: nil, to: date))
+        XCTAssertNil(WorkoutService.restSeconds(from: date, to: date))
     }
 
     func testPersistenceAcrossContainers() throws {
