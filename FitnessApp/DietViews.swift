@@ -47,7 +47,7 @@ struct DietView: View {
                     }
                     PressableCard(action: { showRecipeManager = true }) {
                         HStack(spacing: 12) {
-                            Image(systemName: "book.fill").foregroundStyle(Theme.lime)
+                            Image(systemName: "book.fill").foregroundStyle(Theme.accent)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("我的食谱").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.textPrimary)
                                 Text("\(recipes.count) 套食谱，可一键添加整餐").font(.caption).foregroundStyle(Theme.textSecondary)
@@ -93,7 +93,7 @@ struct DietView: View {
             Button { selectedDate = Calendar.current.date(byAdding: .day, value: -1, to: selectedDate) ?? selectedDate } label: {
                 Image(systemName: "chevron.left")
             }
-            .buttonStyle(.bordered).tint(Theme.lime)
+            .buttonStyle(.bordered).tint(Theme.accent)
             DatePicker("日期", selection: $selectedDate, in: ...Date(), displayedComponents: .date)
                 .labelsHidden()
                 .opacity(0.02)
@@ -103,10 +103,10 @@ struct DietView: View {
             Button { selectedDate = Calendar.current.date(byAdding: .day, value: 1, to: selectedDate) ?? selectedDate } label: {
                 Image(systemName: "chevron.right")
             }
-            .buttonStyle(.bordered).tint(Theme.lime)
+            .buttonStyle(.bordered).tint(Theme.accent)
             if !isToday {
                 Button("今天") { selectedDate = Date() }
-                    .font(.caption.weight(.semibold)).foregroundStyle(Theme.lime)
+                    .font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
             }
         }
         .padding(12)
@@ -124,9 +124,10 @@ struct DietView: View {
                 Text("\(fmt(totals.calories)) / \(fmt(t.calories)) kcal")
                     .font(.caption.weight(.semibold)).foregroundStyle(Theme.textSecondary)
             }
-            AnimatedNutrientBar(label: "蛋白质", value: totals.protein, target: t.protein, unit: "g", color: Theme.lime)
-            AnimatedNutrientBar(label: "碳水", value: totals.carbs, target: t.carbs, unit: "g", color: Color(red: 0.55, green: 0.85, blue: 0.95))
-            AnimatedNutrientBar(label: "脂肪", value: totals.fat, target: t.fat, unit: "g", color: Theme.amber)
+            AnimatedNutrientBar(label: "热量", value: totals.calories, target: t.calories, unit: "kcal")
+            AnimatedNutrientBar(label: "蛋白质", value: totals.protein, target: t.protein, unit: "g")
+            AnimatedNutrientBar(label: "碳水", value: totals.carbs, target: t.carbs, unit: "g")
+            AnimatedNutrientBar(label: "脂肪", value: totals.fat, target: t.fat, unit: "g")
             if t.protein == nil { Text("录入体重后宏量目标自动计算").font(.caption).foregroundStyle(Theme.textSecondary) }
         }
         .fitnessCard()
@@ -140,7 +141,7 @@ struct DietView: View {
             HStack {
                 Text(meal.rawValue).font(.headline).foregroundStyle(Theme.textPrimary)
                 Spacer()
-                Text("\(fmt(totals.calories)) kcal").font(.caption.weight(.semibold)).foregroundStyle(Theme.lime)
+                Text("\(fmt(totals.calories)) kcal").font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
             }
             if items.isEmpty {
                 Text("还没有记录").font(.subheadline).foregroundStyle(Theme.textSecondary)
@@ -153,9 +154,9 @@ struct DietView: View {
             }
             HStack(spacing: 10) {
                 Button { showFoodPickerForMeal = meal } label: { Label("添加食物", systemImage: "plus") }
-                    .font(.caption.weight(.semibold)).foregroundStyle(Theme.lime)
+                    .font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
                 Button { recipeMeal = meal } label: { Label("整餐食谱", systemImage: "book") }
-                    .font(.caption.weight(.semibold)).foregroundStyle(Theme.lime)
+                    .font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
                 if let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: dayStart),
                    dietRecords.contains(where: { Calendar.current.startOfDay(for: $0.date) == yesterday && $0.mealType == meal && !$0.items.isEmpty }) {
                     Button { copyYesterday(meal: meal, from: yesterday) } label: { Label("复制昨天", systemImage: "doc.on.doc") }
@@ -235,7 +236,7 @@ struct GramsEntryView: View {
                         Button("\(v)g") { gramsText = "\(v)" }
                             .font(.caption.weight(.semibold))
                             .padding(.horizontal, 8).padding(.vertical, 5)
-                            .background(Capsule().fill(Theme.cardRaised)).foregroundStyle(Theme.lime)
+                            .background(Capsule().fill(Theme.cardRaised)).foregroundStyle(Theme.accent)
                     }
                 }
                 VStack(alignment: .leading, spacing: 4) {
@@ -250,7 +251,7 @@ struct GramsEntryView: View {
                 Button(action: confirm) {
                     Label("添加到\(meal.rawValue)", systemImage: "plus.circle.fill")
                         .font(.headline.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 14)
-                        .foregroundStyle(Color.black).background(RoundedRectangle(cornerRadius: 16).fill(Theme.lime))
+                        .foregroundStyle(Color.black).background(RoundedRectangle(cornerRadius: 16).fill(Theme.accent))
                 }
                 .disabled(grams <= 0)
                 .buttonStyle(PressableButtonStyle())
@@ -343,7 +344,7 @@ struct FoodListPickerView: View {
                                 Text(food.name).foregroundStyle(Theme.textPrimary)
                                 if food.isCustom {
                                     Text("自定义").font(.caption2).padding(.horizontal, 6).padding(.vertical, 2)
-                                        .background(Capsule().fill(Theme.lime.opacity(0.2))).foregroundStyle(Theme.lime)
+                                        .background(Capsule().fill(Theme.accent.opacity(0.2))).foregroundStyle(Theme.accent)
                                 }
                             }
                             Text("\(food.category) · \(food.measureState.isEmpty ? "每100g" : food.measureState)").font(.caption).foregroundStyle(Theme.textSecondary)
@@ -390,7 +391,7 @@ struct FoodListPickerView: View {
         return Button(label) { category = value }
             .font(.caption.weight(.semibold))
             .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(Capsule().fill(selected ? Theme.lime : Theme.card))
+            .background(Capsule().fill(selected ? Theme.accent : Theme.card))
             .foregroundStyle(selected ? Color.black : Theme.textPrimary)
     }
 
@@ -557,7 +558,7 @@ struct RecipePickerSheet: View {
                             Text("\(recipe.items.count) 项 · \(fmt(recipe.totals.calories)) kcal · P \(fmt(recipe.totals.protein)) C \(fmt(recipe.totals.carbs)) F \(fmt(recipe.totals.fat))")
                                 .font(.caption).foregroundStyle(Theme.textSecondary)
                             if let suggested = recipe.suggestedMealType {
-                                Text("建议：\(suggested.rawValue)").font(.caption2).foregroundStyle(Theme.lime)
+                                Text("建议：\(suggested.rawValue)").font(.caption2).foregroundStyle(Theme.accent)
                             }
                         }
                     }
@@ -659,7 +660,7 @@ struct RecipeEditorView: View {
                 }
                 Section {
                     Text("合计 \(fmt(totals.calories)) kcal · P \(fmt(totals.protein)) C \(fmt(totals.carbs)) F \(fmt(totals.fat))")
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.lime)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent)
                 } header: { Text("营养合计（按当前克数）") }
                 Section {
                     if items.isEmpty { Text("还没有食物，点击下方添加").foregroundStyle(Theme.textSecondary) }

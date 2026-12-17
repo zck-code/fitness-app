@@ -90,7 +90,7 @@ final class SnapshotPersistenceTests: XCTestCase {
         XCTAssertTrue(fetch(Food.self, in: ctx).allSatisfy { $0.name != "鸡胸肉" })
     }
 
-    func testStartFromPlanPrefillsLastPerformance() throws {
+    func testStartFromPlanLeavesSetsEmptyAndLastPerformanceAvailable() throws {
         let ctx = container.mainContext
         let exercise = Exercise(name: "上斜卧推", primaryMuscle: "胸肌")
         ctx.insert(exercise)
@@ -118,11 +118,14 @@ final class SnapshotPersistenceTests: XCTestCase {
         try ctx.save()
 
         let second = WorkoutService.startFromPlanDay(day, plan: plan, in: ctx)
-        let sets = second.entries.first?.sets.sorted(by: { $0.setIndex < $1.setIndex }) ?? []
-        XCTAssertEqual(sets.count, 3)
-        XCTAssertEqual(sets.map(\.reps), [10, 10, 8])
-        XCTAssertEqual(sets.map(\.weightKg), [50, 50, 50])
-        XCTAssertEqual(second.totalVolume, 0 + 500 + 500 + 400, accuracy: 0.001)
+        // 新逻辑：从计划开始不预建组，练完一组记一组；上次表现由 lastPerformanceSets 提供建议值
+        XCTAssertEqual(second.entries.count, 1)
+        XCTAssertEqual(second.entries.first?.sets.count, 0)
+        let last = WorkoutService.lastPerformanceSets(
+            exerciseID: exercise.id, exerciseName: exercise.name, in: ctx
+        )
+        XCTAssertEqual(last.map(\.reps), [10, 10, 8])
+        XCTAssertEqual(last.map(\.weightKg), [50, 50, 50])
     }
 
     func testPersistenceAcrossContainers() throws {

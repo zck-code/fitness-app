@@ -253,23 +253,7 @@ public enum WorkoutService {
             entry.session = session
             session.entries.append(entry)
             context.insert(entry)
-
-            let last = lastPerformanceSets(
-                exerciseID: planExercise.exerciseID,
-                exerciseName: planExercise.exerciseNameSnapshot,
-                in: context
-            )
-            for setIndex in 0..<max(planExercise.targetSets, 0) {
-                let prefilled = setIndex < last.count ? last[setIndex] : nil
-                let set = WorkoutSet(
-                    setIndex: setIndex,
-                    weightKg: prefilled?.weightKg ?? 0,
-                    reps: prefilled?.reps ?? 0
-                )
-                set.entry = entry
-                entry.sets.append(set)
-                context.insert(set)
-            }
+            // 不预建组：练完一组记一组，界面按 lastPerformanceSets 自动带出上次同组表现作为建议值。
         }
         return session
     }

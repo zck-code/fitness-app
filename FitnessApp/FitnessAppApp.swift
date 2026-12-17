@@ -20,7 +20,7 @@ struct FitnessAppApp: App {
         WindowGroup {
             ContentView()
                 .preferredColorScheme(.dark)
-                .tint(Theme.lime)
+                .tint(Theme.accent)
         }
         .modelContainer(container)
     }

@@ -30,7 +30,7 @@ struct BodyView: View {
                             Button { selected = MetricSelection(metric: metric) } label: {
                                 HStack(spacing: 12) {
                                     Image(systemName: icon(for: metric))
-                                        .foregroundStyle(Theme.lime)
+                                        .foregroundStyle(Theme.accent)
                                         .frame(width: 30)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(metric.label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.textPrimary)
@@ -133,7 +133,7 @@ struct MetricDetailView: View {
                         }
                         Text("\(dateShort(latest.date)) 记录").font(.caption).foregroundStyle(Theme.textSecondary)
                         if let diff = diffText {
-                            Text(diff).font(.caption.weight(.semibold)).foregroundStyle(Theme.lime)
+                            Text(diff).font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
                         }
                     } else {
                         Text("还没有\(metric.label)记录").font(.headline).foregroundStyle(Theme.textPrimary)
@@ -306,7 +306,7 @@ struct ProfileView: View {
                         } else {
                             Text("未记录").foregroundStyle(Theme.textSecondary)
                         }
-                        Button("去记录") { onOpenBody() }.foregroundStyle(Theme.lime).font(.caption.weight(.semibold))
+                        Button("去记录") { onOpenBody() }.foregroundStyle(Theme.accent).font(.caption.weight(.semibold))
                     }
                 }
 
@@ -337,10 +337,10 @@ struct ProfileView: View {
                     Button { saveSettings() } label: {
                         HStack {
                             Text("保存设置")
-                            if savedFlash { Image(systemName: "checkmark").foregroundStyle(Theme.lime) }
+                            if savedFlash { Image(systemName: "checkmark").foregroundStyle(Theme.accent) }
                         }
                     }
-                    .foregroundStyle(Theme.lime).font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.accent).font(.subheadline.weight(.semibold))
                 } header: { Text("营养目标") }
 
                 Section("快捷入口") {

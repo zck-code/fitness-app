@@ -38,7 +38,7 @@ struct ContentView: View {
                 .tabItem { Label("我的", systemImage: "person.crop.circle.fill") }
                 .tag(AppTab.profile)
             }
-            .tint(Theme.lime)
+            .tint(Theme.accent)
 
             if seedError {
                 HStack(spacing: 10) {
@@ -53,7 +53,7 @@ struct ContentView: View {
                         seedRetry += 1
                     }
                     .font(.footnote.weight(.bold))
-                    .foregroundStyle(Theme.lime)
+                    .foregroundStyle(Theme.accent)
                 }
                 .padding(12)
                 .background(RoundedRectangle(cornerRadius: 14).fill(Theme.cardRaised))

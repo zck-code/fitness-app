@@ -96,7 +96,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(dateFull(Date()))
                 .font(.caption.weight(.medium))
-                .foregroundStyle(Theme.lime)
+                .foregroundStyle(Theme.accent)
             Text(greeting)
                 .font(.system(size: 30, weight: .bold, design: .rounded))
                 .foregroundStyle(Theme.textPrimary)
@@ -119,7 +119,7 @@ struct HomeView: View {
                 Spacer()
                 Text(remaining >= 0 ? "还可摄入 \(fmt(remaining)) kcal" : "超出 \(fmt(-remaining)) kcal")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(remaining >= 0 ? Theme.lime : Theme.amber)
+                    .foregroundStyle(remaining >= 0 ? Theme.accent : Theme.amber)
             }
             HStack(alignment: .lastTextBaseline, spacing: 6) {
                 Text(fmt(totals.calories))
@@ -130,9 +130,10 @@ struct HomeView: View {
                     .font(.title3)
                     .foregroundStyle(Theme.textSecondary)
             }
-            AnimatedNutrientBar(label: "蛋白质", value: totals.protein, target: t.protein, unit: "g", color: Theme.lime)
-            AnimatedNutrientBar(label: "碳水", value: totals.carbs, target: t.carbs, unit: "g", color: Color(red: 0.55, green: 0.85, blue: 0.95))
-            AnimatedNutrientBar(label: "脂肪", value: totals.fat, target: t.fat, unit: "g", color: Theme.amber)
+            AnimatedNutrientBar(label: "热量", value: totals.calories, target: t.calories, unit: "kcal")
+            AnimatedNutrientBar(label: "蛋白质", value: totals.protein, target: t.protein, unit: "g")
+            AnimatedNutrientBar(label: "碳水", value: totals.carbs, target: t.carbs, unit: "g")
+            AnimatedNutrientBar(label: "脂肪", value: totals.fat, target: t.fat, unit: "g")
             if t.protein == nil && settings?.targetMode == .autoByWeight {
                 Text("录入今日体重后，宏量目标会自动计算")
                     .font(.caption)
@@ -157,12 +158,12 @@ struct HomeView: View {
                 HStack(spacing: 12) {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.title2)
-                        .foregroundStyle(Theme.lime)
+                        .foregroundStyle(Theme.accent)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(done.title)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Theme.textPrimary)
-                        Text("训练量 \(fmt(done.totalVolume)) · \(done.totalSets) 组")
+                        Text("共 \(done.totalSets) 组")
                             .font(.caption)
                             .foregroundStyle(Theme.textSecondary)
                     }
@@ -171,12 +172,12 @@ struct HomeView: View {
                 HStack(spacing: 12) {
                     Image(systemName: "dumbbell")
                         .font(.title3)
-                        .foregroundStyle(Theme.lime)
+                        .foregroundStyle(Theme.accent)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("上次：\(last.title)")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Theme.textPrimary)
-                        Text("\(dateShort(last.date)) · 训练量 \(fmt(last.totalVolume))")
+                        Text("\(dateShort(last.date)) · 共 \(last.totalSets) 组")
                             .font(.caption)
                             .foregroundStyle(Theme.textSecondary)
                     }
@@ -227,17 +228,17 @@ struct HomeView: View {
 
     private var quickActions: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-            quickButton(title: "开始训练", subtitle: "记录一组训练", icon: "dumbbell.fill", color: Theme.lime) {
+            quickButton(title: "开始训练", subtitle: "记录一组训练", icon: "dumbbell.fill", color: Theme.accent) {
                 selectedTab = .training
             }
-            quickButton(title: "添加饮食", subtitle: "记录今日三餐", icon: "fork.knife", color: Color(red: 0.55, green: 0.85, blue: 0.95)) {
+            quickButton(title: "添加饮食", subtitle: "记录今日三餐", icon: "fork.knife", color: Theme.amber) {
                 selectedTab = .diet
             }
             quickButton(title: "记体重", subtitle: "称一下今天", icon: "scalemass.fill", color: Theme.amber) {
                 bodyPresetMetric = .weight
                 selectedTab = .body
             }
-            quickButton(title: "记腰围", subtitle: "量一量腰围", icon: "ruler.fill", color: Color(red: 0.95, green: 0.6, blue: 0.85)) {
+            quickButton(title: "记腰围", subtitle: "量一量腰围", icon: "ruler.fill", color: Theme.danger) {
                 bodyPresetMetric = .waist
                 selectedTab = .body
             }

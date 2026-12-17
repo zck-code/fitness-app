@@ -4,13 +4,13 @@ import FitnessCore
 // MARK: - 主题（深炭黑运动风）
 
 enum Theme {
-    static let background = Color(red: 0.047, green: 0.063, blue: 0.055) // #0C100E
-    static let card = Color(red: 0.09, green: 0.114, blue: 0.098)        // #171D19
-    static let cardRaised = Color(red: 0.125, green: 0.157, blue: 0.137)
-    static let lime = Color(red: 0.722, green: 0.945, blue: 0.412)       // #B8F169
-    static let amber = Color(red: 1.0, green: 0.706, blue: 0.329)        // #FFB454
-    static let textPrimary = Color(red: 0.949, green: 0.961, blue: 0.941)
-    static let textSecondary = Color(red: 0.604, green: 0.655, blue: 0.616)
+    static let background = Color(red: 0.071, green: 0.063, blue: 0.055) // #12100E
+    static let card = Color(red: 0.114, green: 0.098, blue: 0.09)        // #1D1917
+    static let cardRaised = Color(red: 0.165, green: 0.137, blue: 0.125)
+    static let accent = Color(red: 1.0, green: 0.541, blue: 0.239)       // #FF8A3D 橙色主色
+    static let amber = Color(red: 1.0, green: 0.761, blue: 0.302)        // #FFC24D
+    static let textPrimary = Color(red: 0.949, green: 0.945, blue: 0.929)
+    static let textSecondary = Color(red: 0.655, green: 0.616, blue: 0.596)
     static let danger = Color(red: 1.0, green: 0.478, blue: 0.42)
     static let stroke = Color.white.opacity(0.08)
 }
@@ -82,13 +82,15 @@ struct AnimatedNutrientBar: View {
     var value: Double
     var target: Double?
     var unit: String
-    var color: Color = Theme.lime
+    var color: Color = Theme.accent
 
-    @State private var appeared = false
+    @State private var shownFraction: Double = 0
 
     private var fraction: Double {
         guard let target, target > 0 else { return 0 }
-        return min(value / target, 1)
+        let raw = value / target
+        // 有数值时给一个最小可见宽度，避免看起来像没显示
+        return min(max(raw, value > 0 ? 0.015 : 0), 1)
     }
 
     private var over: Bool {
@@ -118,15 +120,18 @@ struct AnimatedNutrientBar: View {
                     RoundedRectangle(cornerRadius: 5, style: .continuous)
                         .fill(Color.white.opacity(0.08))
                     RoundedRectangle(cornerRadius: 5, style: .continuous)
-                        .fill(over ? Theme.amber : color)
-                        .frame(width: appeared ? geo.size.width * fraction : 0)
+                        .fill(over ? Theme.danger : color)
+                        .frame(width: geo.size.width * shownFraction)
                 }
             }
             .frame(height: 8)
-            .animation(.spring(response: 0.8, dampingFraction: 0.85), value: value)
-            .animation(.spring(response: 0.8, dampingFraction: 0.85), value: target ?? -1)
         }
-        .onAppear { appeared = true }
+        .onAppear {
+            withAnimation(.spring(response: 0.8, dampingFraction: 0.85)) { shownFraction = fraction }
+        }
+        .onChange(of: fraction) { _, newValue in
+            withAnimation(.spring(response: 0.8, dampingFraction: 0.85)) { shownFraction = newValue }
+        }
     }
 }
 
@@ -141,7 +146,7 @@ struct EmptyStateView: View {
         VStack(spacing: 10) {
             Image(systemName: systemImage)
                 .font(.system(size: 34))
-                .foregroundStyle(Theme.lime.opacity(0.8))
+                .foregroundStyle(Theme.accent.opacity(0.8))
                 .symbolEffect(.pulse)
             Text(title)
                 .font(.headline)

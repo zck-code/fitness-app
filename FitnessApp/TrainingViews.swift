@@ -79,7 +79,7 @@ struct TrainingView: View {
             HStack(spacing: 12) {
                 PressableCard(action: { showStartBlankConfirm = true }) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Image(systemName: "plus.dumbbell").font(.title3).foregroundStyle(Theme.lime)
+                        Image(systemName: "plus.dumbbell").font(.title3).foregroundStyle(Theme.accent)
                         Text("空白训练").font(.headline).foregroundStyle(Theme.textPrimary)
                         Text("自由添加动作与组数").font(.caption).foregroundStyle(Theme.textSecondary)
                     }
@@ -107,7 +107,7 @@ struct TrainingView: View {
             ForEach(inProgress, id: \.id) { session in
                 PressableCard(action: { activeSession = session }) {
                     HStack(spacing: 12) {
-                        Image(systemName: "figure.run").foregroundStyle(Theme.lime)
+                        Image(systemName: "figure.run").foregroundStyle(Theme.accent)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(session.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.textPrimary)
                             Text("\(dateShort(session.date)) 开始 · 可继续记录").font(.caption).foregroundStyle(Theme.textSecondary)
@@ -117,7 +117,7 @@ struct TrainingView: View {
                     }
                     .padding(16)
                     .background(RoundedRectangle(cornerRadius: 18).fill(Theme.cardRaised))
-                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.lime.opacity(0.35)))
+                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.accent.opacity(0.35)))
                 }
             }
         }
@@ -129,7 +129,7 @@ struct TrainingView: View {
                 Text("训练计划").font(.headline).foregroundStyle(Theme.textPrimary)
                 Spacer()
                 Button("新建计划") { showPlanEditor = true }
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.lime)
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent)
             }
             if plans.isEmpty {
                 EmptyStateView(systemImage: "calendar", title: "还没有训练计划", message: "新建计划后，可按训练日安排动作与目标组数。")
@@ -139,7 +139,7 @@ struct TrainingView: View {
                     ForEach(plans, id: \.id) { plan in
                         PressableCard(action: { selectedPlan = plan }) {
                             HStack(spacing: 12) {
-                                Image(systemName: "calendar.badge.checkmark").foregroundStyle(Theme.lime)
+                                Image(systemName: "calendar.badge.checkmark").foregroundStyle(Theme.accent)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(plan.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.textPrimary)
                                     if let goal = plan.goalNote, !goal.isEmpty {
@@ -176,10 +176,7 @@ struct TrainingView: View {
                                     Text(dateShort(session.date)).font(.caption).foregroundStyle(Theme.textSecondary)
                                 }
                                 Spacer()
-                                VStack(alignment: .trailing, spacing: 2) {
-                                    Text("训练量 \(fmt(session.totalVolume))").font(.caption.weight(.semibold)).foregroundStyle(Theme.lime)
-                                    Text("\(session.totalSets) 组").font(.caption).foregroundStyle(Theme.textSecondary)
-                                }
+                                Text("共 \(session.totalSets) 组").font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
                                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.textSecondary)
                             }
                             .padding(16)
@@ -222,7 +219,7 @@ struct PlanDetailView: View {
                     Text("训练日").font(.headline).foregroundStyle(Theme.textPrimary)
                     Spacer()
                     Button("添加训练日") { addDay() }
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.lime)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent)
                 }
                 if plan.days.isEmpty {
                     EmptyStateView(systemImage: "calendar.badge.plus", title: "还没有训练日", message: "添加训练日后，为每个训练日配置动作。")
@@ -241,11 +238,11 @@ struct PlanDetailView: View {
                                         Button("开始训练") { start(day: day) }
                                             .font(.caption.weight(.bold))
                                             .padding(.horizontal, 12).padding(.vertical, 8)
-                                            .background(Capsule().fill(Theme.lime))
+                                            .background(Capsule().fill(Theme.accent))
                                             .foregroundStyle(Color.black)
                                     }
                                     Button("编辑") { editingDay = day }
-                                        .font(.caption.weight(.semibold)).foregroundStyle(Theme.lime)
+                                        .font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
                                 }
                                 if !day.isRestDay {
                                     ForEach(day.planExercises.sorted(by: { $0.sortOrder < $1.sortOrder }), id: \.id) { pe in
@@ -618,10 +615,10 @@ struct ExercisePickerList: View {
                                     Text(ex.name).foregroundStyle(Theme.textPrimary)
                                     if ex.isCustom {
                                         Text("自定义").font(.caption2).padding(.horizontal, 6).padding(.vertical, 2)
-                                            .background(Capsule().fill(Theme.lime.opacity(0.2))).foregroundStyle(Theme.lime)
+                                            .background(Capsule().fill(Theme.accent.opacity(0.2))).foregroundStyle(Theme.accent)
                                     }
                                     Spacer()
-                                    Image(systemName: "plus.circle").foregroundStyle(Theme.lime)
+                                    Image(systemName: "plus.circle").foregroundStyle(Theme.accent)
                                 }
                             }
                         }
@@ -668,7 +665,7 @@ struct ExerciseLibraryView: View {
                                     }
                                     if ex.isCustom {
                                         Text("自定义").font(.caption2).padding(.horizontal, 6).padding(.vertical, 2)
-                                            .background(Capsule().fill(Theme.lime.opacity(0.2))).foregroundStyle(Theme.lime)
+                                            .background(Capsule().fill(Theme.accent.opacity(0.2))).foregroundStyle(Theme.accent)
                                     }
                                     Spacer()
                                     Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.textSecondary)
@@ -787,58 +784,18 @@ struct ExerciseEditorView: View {
     }
 }
 
-// MARK: - 训练记录编辑（单组）
-
-struct WorkoutSetRow: View {
-    @Environment(\.modelContext) private var modelContext
-    var set: WorkoutSet
-    var position: Int
-    var onDelete: () -> Void
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Text("第 \(position) 组")
-                .font(.caption.weight(.semibold))
-                .frame(width: 52, alignment: .leading)
-                .foregroundStyle(set.isFilled ? Theme.lime : Theme.textSecondary)
-            VStack(spacing: 2) {
-                TextField("kg", value: Binding(
-                    get: { set.weightKg },
-                    set: { set.weightKg = $0; saveContext(modelContext) }
-                ), format: .number.precision(.fractionLength(0...2)))
-                .keyboardType(.decimalPad)
-                .textFieldStyle(.roundedBorder)
-                .multilineTextAlignment(.center)
-                Text("重量 kg").font(.caption2).foregroundStyle(Theme.textSecondary)
-            }
-            Text("×").foregroundStyle(Theme.textSecondary)
-            VStack(spacing: 2) {
-                TextField("次", value: Binding(
-                    get: { set.reps },
-                    set: { set.reps = $0; saveContext(modelContext) }
-                ), format: .number)
-                .keyboardType(.numberPad)
-                .textFieldStyle(.roundedBorder)
-                .multilineTextAlignment(.center)
-                Text("次数").font(.caption2).foregroundStyle(Theme.textSecondary)
-            }
-            Stepper("", value: Binding(
-                get: { set.reps },
-                set: { set.reps = max(0, $0); saveContext(modelContext) }
-            ), in: 0...200)
-            .labelsHidden()
-            .frame(width: 44)
-            Button(role: .destructive) { onDelete() } label: {
-                Image(systemName: "trash").font(.caption)
-            }
-        }
-        .sensoryFeedback(.increase, trigger: set.reps)
-    }
-}
+// MARK: - 训练记录（练完一组记一组）
 
 struct EntryEditorCard: View {
     @Environment(\.modelContext) private var modelContext
     var entry: WorkoutExerciseEntry
+
+    @State private var suggestion: [WorkoutSet] = []
+    @State private var currentWeight: Double = 20
+    @State private var currentReps: Int = 10
+    @State private var initialized = false
+    @State private var editingSet: WorkoutSet?
+    @State private var loggedPulse = 0
 
     private var sortedSets: [WorkoutSet] { entry.sets.sorted(by: { $0.setIndex < $1.setIndex }) }
 
@@ -850,42 +807,171 @@ struct EntryEditorCard: View {
                     Text(entry.primaryMuscleSnapshot).font(.caption).foregroundStyle(Theme.textSecondary)
                 }
                 Spacer()
-                Text("训练量 \(fmt(entry.volume))").font(.caption.weight(.semibold)).foregroundStyle(Theme.lime)
+                if !sortedSets.isEmpty {
+                    Text("已记 \(sortedSets.count) 组")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(Capsule().fill(Theme.accent.opacity(0.18)))
+                }
             }
-            ForEach(Array(sortedSets.enumerated()), id: \.offset) { idx, set in
-                WorkoutSetRow(set: set, position: idx + 1) { deleteSet(set) }
+
+            if sortedSets.isEmpty, let first = suggestion.first {
+                Text("上次第一组 \(fmt(first.weightKg))kg × \(first.reps) 次，练完点下方记录")
+                    .font(.caption).foregroundStyle(Theme.textSecondary)
             }
+
+            if !sortedSets.isEmpty {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 8)], spacing: 8) {
+                    ForEach(Array(sortedSets.enumerated()), id: \.offset) { idx, set in
+                        Button { editingSet = set } label: {
+                            Text("\(idx + 1). \(fmt(set.weightKg))kg×\(set.reps)")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Theme.textPrimary)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 8)
+                                .background(RoundedRectangle(cornerRadius: 10).fill(Theme.accent.opacity(0.16)))
+                        }
+                        .buttonStyle(PressableButtonStyle())
+                    }
+                }
+                .animation(.spring(response: 0.4, dampingFraction: 0.8), value: sortedSets.count)
+            }
+
+            loggerPanel
+
             HStack(spacing: 10) {
-                Button { copyPrevious() } label: { Label("复制上一组", systemImage: "doc.on.doc") }
-                    .font(.caption.weight(.semibold))
-                    .disabled(sortedSets.count < 2)
+                Button(role: .destructive) { deleteLastSet() } label: {
+                    Label("删最后一组", systemImage: "delete.left").font(.caption.weight(.semibold))
+                }
+                .disabled(sortedSets.isEmpty)
                 Spacer()
-                Button { addSet() } label: { Label("增加一组", systemImage: "plus") }
-                    .font(.caption.weight(.semibold)).foregroundStyle(Theme.lime)
+                if !sortedSets.isEmpty {
+                    Text("点已记组可修改").font(.caption2).foregroundStyle(Theme.textSecondary)
+                }
             }
         }
         .fitnessCard()
+        .task { initializeIfNeeded() }
+        .sensoryFeedback(.success, trigger: loggedPulse)
+        .sheet(item: $editingSet) { set in
+            SetEditSheet(set: set) { deleteSet(set) }
+                .presentationDetents([.medium])
+        }
+    }
+
+    private var loggerPanel: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 14) {
+                VStack(spacing: 6) {
+                    Text("重量 kg").font(.caption2).foregroundStyle(Theme.textSecondary)
+                    HStack(spacing: 8) {
+                        stepButton("minus") { currentWeight = max(0, currentWeight - 2.5) }
+                        TextField("0", value: $currentWeight, format: .number.precision(.fractionLength(0...1)))
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.center)
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(Theme.textPrimary)
+                            .frame(width: 62)
+                        stepButton("plus") { currentWeight += 2.5 }
+                    }
+                }
+                Text("×").font(.title3).foregroundStyle(Theme.textSecondary)
+                VStack(spacing: 6) {
+                    Text("次数").font(.caption2).foregroundStyle(Theme.textSecondary)
+                    HStack(spacing: 8) {
+                        stepButton("minus") { currentReps = max(0, currentReps - 1) }
+                        TextField("0", value: $currentReps, format: .number)
+                            .keyboardType(.numberPad)
+                            .multilineTextAlignment(.center)
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(Theme.textPrimary)
+                            .frame(width: 52)
+                        stepButton("plus") { currentReps += 1 }
+                    }
+                }
+            }
+
+            HStack(spacing: 8) {
+                ForEach([6, 8, 10, 12, 15], id: \.self) { r in
+                    Button { currentReps = r } label: {
+                        Text("\(r)")
+                            .font(.caption.weight(.semibold))
+                            .frame(maxWidth: .infinity).padding(.vertical, 7)
+                            .foregroundStyle(currentReps == r ? Color.black : Theme.textPrimary)
+                            .background(Capsule().fill(currentReps == r ? Theme.accent : Theme.card))
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                }
+            }
+
+            Button { logSet() } label: {
+                Label("完成本组并记录（第 \(sortedSets.count + 1) 组）", systemImage: "checkmark")
+                    .font(.headline.weight(.bold))
+                    .frame(maxWidth: .infinity).padding(.vertical, 14)
+                    .foregroundStyle(Color.black)
+                    .background(RoundedRectangle(cornerRadius: 14).fill(Theme.accent))
+            }
+            .buttonStyle(PressableButtonStyle())
+            .disabled(currentReps <= 0)
+            .opacity(currentReps <= 0 ? 0.4 : 1)
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Theme.cardRaised))
+    }
+
+    @ViewBuilder
+    private func stepButton(_ systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(Theme.textPrimary)
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(Theme.card))
+        }
+        .buttonStyle(PressableButtonStyle())
     }
 
     @MainActor
-    private func addSet() {
-        let nextIndex = (sortedSets.map(\.setIndex).max() ?? -1) + 1
-        let last = sortedSets.last
-        let set = WorkoutSet(setIndex: nextIndex, weightKg: last?.weightKg ?? 0, reps: last?.reps ?? 0)
+    private func initializeIfNeeded() {
+        guard !initialized else { return }
+        initialized = true
+        suggestion = WorkoutService.lastPerformanceSets(
+            exerciseID: entry.exerciseID,
+            exerciseName: entry.exerciseNameSnapshot,
+            in: modelContext
+        )
+        if let last = sortedSets.last {
+            currentWeight = last.weightKg
+            currentReps = last.reps > 0 ? last.reps : 10
+        } else if let first = suggestion.first {
+            currentWeight = first.weightKg
+            currentReps = first.reps
+        } else {
+            currentWeight = 20
+            currentReps = 10
+        }
+    }
+
+    @MainActor
+    private func logSet() {
+        let nextIndex = sortedSets.count
+        let set = WorkoutSet(setIndex: nextIndex, weightKg: max(0, currentWeight), reps: max(0, currentReps))
         set.entry = entry
         entry.sets.append(set)
         modelContext.insert(set)
         saveContext(modelContext)
+        loggedPulse += 1
+        // 下一组：次数带出上次同组表现，重量保持当前（可继续用 +/- 提重）
+        if nextIndex + 1 < suggestion.count {
+            currentReps = suggestion[nextIndex + 1].reps
+        }
     }
 
     @MainActor
-    private func copyPrevious() {
-        guard sortedSets.count >= 2 else { return }
-        let prev = sortedSets[sortedSets.count - 2]
-        let last = sortedSets.last!
-        last.weightKg = prev.weightKg
-        last.reps = prev.reps
-        saveContext(modelContext)
+    private func deleteLastSet() {
+        guard let last = sortedSets.last else { return }
+        deleteSet(last)
     }
 
     @MainActor
@@ -899,6 +985,63 @@ struct EntryEditorCard: View {
     @MainActor
     private func normalize() {
         for (i, s) in entry.sets.sorted(by: { $0.setIndex < $1.setIndex }).enumerated() { s.setIndex = i }
+    }
+}
+
+/// 点已记组时修改单组
+struct SetEditSheet: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    var set: WorkoutSet
+    var onDelete: () -> Void
+    @State private var weight: Double
+    @State private var reps: Int
+
+    init(set: WorkoutSet, onDelete: @escaping () -> Void) {
+        self.set = set
+        self.onDelete = onDelete
+        _weight = State(initialValue: set.weightKg)
+        _reps = State(initialValue: set.reps)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text("修改本组").font(.headline).foregroundStyle(Theme.textPrimary)
+            HStack {
+                Text("重量").foregroundStyle(Theme.textPrimary)
+                Spacer()
+                Text("\(fmt(weight)) kg").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.textSecondary)
+                Stepper("", value: $weight, in: 0...1000, step: 2.5).labelsHidden()
+            }
+            HStack {
+                Text("次数").foregroundStyle(Theme.textPrimary)
+                Spacer()
+                Text("\(reps) 次").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.textSecondary)
+                Stepper("", value: $reps, in: 0...200).labelsHidden()
+            }
+            HStack(spacing: 12) {
+                TextField("重量 kg", value: $weight, format: .number.precision(.fractionLength(0...1)))
+                    .keyboardType(.decimalPad).textFieldStyle(.roundedBorder).multilineTextAlignment(.center)
+                TextField("次数", value: $reps, format: .number)
+                    .keyboardType(.numberPad).textFieldStyle(.roundedBorder).multilineTextAlignment(.center)
+            }
+            Button {
+                set.weightKg = max(0, weight)
+                set.reps = max(0, reps)
+                saveContext(modelContext)
+                dismiss()
+            } label: {
+                Text("保存修改").font(.headline.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 13)
+                    .foregroundStyle(Color.black).background(RoundedRectangle(cornerRadius: 12).fill(Theme.accent))
+            }
+            .buttonStyle(PressableButtonStyle())
+            Button(role: .destructive) { onDelete(); dismiss() } label: {
+                Label("删除本组", systemImage: "trash").frame(maxWidth: .infinity)
+            }
+            Spacer()
+        }
+        .padding(20)
+        .appBackground()
     }
 }
 
@@ -933,7 +1076,6 @@ struct ActiveWorkoutView: View {
                     .foregroundStyle(Theme.textPrimary)
                     HStack(spacing: 16) {
                         Label(elapsedText, systemImage: "timer")
-                        Label("训练量 \(fmt(session.totalVolume))", systemImage: "chart.bar")
                         Label("\(session.totalSets) 组", systemImage: "list.number")
                     }
                     .font(.caption.weight(.medium))
@@ -957,9 +1099,9 @@ struct ActiveWorkoutView: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .foregroundStyle(Theme.lime)
+                        .foregroundStyle(Theme.accent)
                         .background(RoundedRectangle(cornerRadius: 16).fill(Theme.card))
-                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.lime.opacity(0.4)))
+                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.accent.opacity(0.4)))
                 }
                 .buttonStyle(PressableButtonStyle())
 
@@ -969,7 +1111,7 @@ struct ActiveWorkoutView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .foregroundStyle(Color.black)
-                        .background(RoundedRectangle(cornerRadius: 16).fill(Theme.lime))
+                        .background(RoundedRectangle(cornerRadius: 16).fill(Theme.accent))
                 }
                 .buttonStyle(PressableButtonStyle())
             }
@@ -990,17 +1132,13 @@ struct ActiveWorkoutView: View {
             Button("完成训练") { finish() }
             Button("继续训练", role: .cancel) {}
         } message: {
-            Text("总训练量 \(fmt(session.totalVolume))，未填写的组将被移除。")
+            Text("未填写的组将被移除。")
         }
     }
 
     @MainActor
     private func addExercise(_ exercise: Exercise) {
-        let entry = WorkoutService.addExercise(to: session, exercise: exercise, in: modelContext)
-        let set = WorkoutSet(setIndex: 0, weightKg: 0, reps: 0)
-        set.entry = entry
-        entry.sets.append(set)
-        modelContext.insert(set)
+        _ = WorkoutService.addExercise(to: session, exercise: exercise, in: modelContext)
         saveContext(modelContext)
         showPicker = false
     }
@@ -1049,7 +1187,7 @@ struct SessionDetailView: View {
                     HStack(spacing: 16) {
                         Label(dateShort(session.date), systemImage: "calendar")
                         Label(durationText, systemImage: "timer")
-                        Label("训练量 \(fmt(session.totalVolume))", systemImage: "chart.bar")
+                        Label("共 \(session.totalSets) 组", systemImage: "list.number")
                     }
                     .font(.caption).foregroundStyle(Theme.textSecondary)
                 }
@@ -1068,7 +1206,7 @@ struct SessionDetailView: View {
                         Label("继续训练", systemImage: "play.circle.fill")
                             .frame(maxWidth: .infinity).padding(.vertical, 14)
                             .foregroundStyle(Color.black)
-                            .background(RoundedRectangle(cornerRadius: 16).fill(Theme.lime))
+                            .background(RoundedRectangle(cornerRadius: 16).fill(Theme.accent))
                     }
                 }
 
