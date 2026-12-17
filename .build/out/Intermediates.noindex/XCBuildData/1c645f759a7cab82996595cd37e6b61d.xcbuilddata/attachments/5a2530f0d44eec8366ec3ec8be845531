@@ -1,0 +1,39 @@
+{
+  "" : {
+    "diagnostics" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/FitnessCoreTests-primary.dia",
+    "emit-module-dependencies" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/FitnessCoreTests-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/FitnessCoreTests-primary-emit-module.dia",
+    "pch" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/FitnessCoreTests-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/FitnessCoreTests-primary.swiftdeps"
+  },
+  "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/DerivedSources/test_entry_point.swift" : {
+    "const-values" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/test_entry_point.swiftconstvalues",
+    "dependencies" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/test_entry_point.d",
+    "diagnostics" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/test_entry_point.dia",
+    "index-unit-output-path" : "/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/test_entry_point.o",
+    "llvm-bc" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/test_entry_point.bc",
+    "object" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/test_entry_point.o",
+    "swift-dependencies" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/test_entry_point.swiftdeps",
+    "swiftmodule" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/test_entry_point~partial.swiftmodule"
+  },
+  "/Users/zhangchengkun/FitnessApp/FitnessCore/Tests/FitnessCoreTests/NutritionMathTests.swift" : {
+    "const-values" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/NutritionMathTests.swiftconstvalues",
+    "dependencies" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/NutritionMathTests.d",
+    "diagnostics" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/NutritionMathTests.dia",
+    "index-unit-output-path" : "/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/NutritionMathTests.o",
+    "llvm-bc" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/NutritionMathTests.bc",
+    "object" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/NutritionMathTests.o",
+    "swift-dependencies" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/NutritionMathTests.swiftdeps",
+    "swiftmodule" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/NutritionMathTests~partial.swiftmodule"
+  },
+  "/Users/zhangchengkun/FitnessApp/FitnessCore/Tests/FitnessCoreTests/SeedImportTests.swift" : {
+    "const-values" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/SeedImportTests.swiftconstvalues",
+    "dependencies" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/SeedImportTests.d",
+    "diagnostics" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/SeedImportTests.dia",
+    "index-unit-output-path" : "/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/SeedImportTests.o",
+    "llvm-bc" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/SeedImportTests.bc",
+    "object" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/SeedImportTests.o",
+    "swift-dependencies" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/SeedImportTests.swiftdeps",
+    "swiftmodule" : "/Users/zhangchengkun/FitnessApp/.build/out/Intermediates.noindex/FitnessCore.build/Debug/FitnessCoreTests-p.build/Objects-normal/arm64/SeedImportTests~partial.swiftmodule"
+  }
+}

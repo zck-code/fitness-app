@@ -1,0 +1,4 @@
+module FitnessCore {
+header "FitnessCore-Swift.h"
+export *
+}
