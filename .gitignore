@@ -6,3 +6,6 @@ DerivedData/
 
 .swiftpm/
 **/xcuserdata/
+
+pwa/node_modules/
+pwa/dist/
