@@ -33,8 +33,36 @@ final class SnapshotPersistenceTests: XCTestCase {
         XCTAssertEqual(fetch(Food.self, in: ctx).count, 179)
         XCTAssertEqual(fetch(Exercise.self, in: ctx).count, 20)
         XCTAssertEqual(fetch(Recipe.self, in: ctx).count, 4)
+        XCTAssertEqual(fetch(WorkoutSession.self, in: ctx).count, 14)
         let lunchA = try XCTUnwrap(fetch(Recipe.self, in: ctx).first { $0.name.contains("午餐A") })
         XCTAssertEqual(lunchA.items.count, 4)
+        XCTAssertEqual(fetch(WorkoutSession.self, in: ctx).count, 14)
+    }
+
+    func testHistorySeedContent() throws {
+        let ctx = container.mainContext
+        _ = try SeedImporter.importIfNeeded(context: ctx, foodsJSON: seedData())
+        let descriptor = FetchDescriptor<WorkoutSession>(sortBy: [SortDescriptor(\.date)])
+        let sessions = try ctx.fetch(descriptor)
+        XCTAssertEqual(sessions.count, 14)
+
+        let first = try XCTUnwrap(sessions.first)
+        XCTAssertEqual(first.title, "11月26日训练")
+        XCTAssertTrue(first.isFinished)
+        XCTAssertEqual(first.sourcePlanNameSnapshot, "历史记录导入")
+        let shoulder = try XCTUnwrap(first.entries.first { $0.exerciseNameSnapshot == "器械肩推" })
+        let shoulderSets = shoulder.sets.sorted(by: { $0.setIndex < $1.setIndex })
+        XCTAssertEqual(shoulderSets.map(\.weightKg), [30, 30, 30, 25, 25])
+        XCTAssertEqual(shoulderSets.map(\.reps), [10, 10, 10, 10, 10])
+        XCTAssertNotNil(shoulder.exerciseID)
+
+        let last = try XCTUnwrap(sessions.last)
+        XCTAssertEqual(last.title, "12月16日训练")
+        let incline = try XCTUnwrap(last.entries.first { $0.exerciseNameSnapshot == "上斜卧推" })
+        let inclineSets = incline.sets.sorted(by: { $0.setIndex < $1.setIndex })
+        XCTAssertEqual(inclineSets.map(\.weightKg), [42.5, 45, 45, 50, 50, 50, 50])
+        XCTAssertEqual(inclineSets.map(\.reps), [10, 10, 10, 10, 10, 10, 10])
+        XCTAssertEqual(inclineSets[1].restSecondsBefore, 180)
     }
 
     func testDeletePlanKeepsSessionHistory() throws {

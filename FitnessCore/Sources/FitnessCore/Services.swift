@@ -22,8 +22,9 @@ public enum SeedImporter {
     @MainActor
     public static func importIfNeeded(context: ModelContext, foodsJSON: Data) throws -> Int {
         let settings = SettingsService.current(in: context)
-        guard settings.seedImportCompletedVersion < 1 else { return 0 }
+        var insertedFoods: [Food] = []
 
+        if settings.seedImportCompletedVersion < 1 {
         let items = try JSONDecoder().decode([FoodSeedItem].self, from: foodsJSON)
 
         for preset in SeedData.presetExercises {
@@ -35,7 +36,6 @@ public enum SeedImporter {
             ))
         }
 
-        var insertedFoods: [Food] = []
         for item in items {
             let food = Food(
                 seedID: item.seedID, name: item.name, category: item.category,
@@ -74,8 +74,64 @@ public enum SeedImporter {
         }
 
         settings.seedImportCompletedVersion = 1
+        }
+
+        if settings.historyImportVersion < 1 {
+            importHistory(context: context)
+            settings.historyImportVersion = 1
+        }
+
         try context.save()
         return insertedFoods.count
+    }
+
+    /// 导入用户历史训练（2026 年 11–12 月）：每次训练 18:00 开始，组间按约 3 分钟虚构记录间隔
+    /// 并写入 restSecondsBefore，仅为保留节奏参考；已完成状态，导入后可在详情里逐组修改。
+    @MainActor
+    private static func importHistory(context: ModelContext) {
+        let completedExercises = (try? context.fetch(FetchDescriptor<Exercise>())) ?? []
+        var exerciseByName: [String: Exercise] = [:]
+        for exercise in completedExercises { exerciseByName[exercise.name] = exercise }
+
+        let calendar = Calendar.current
+        for history in SeedData.presetHistorySessions {
+            guard let dayStart = calendar.date(from: DateComponents(year: 2026, month: history.month, day: history.day)),
+                  let startedAt = calendar.date(from: DateComponents(year: 2026, month: history.month, day: history.day, hour: 18))
+            else { continue }
+            let session = WorkoutSession(
+                date: dayStart,
+                title: "\(history.month)月\(history.day)日训练",
+                sourcePlanNameSnapshot: "历史记录导入",
+                startedAt: startedAt
+            )
+            context.insert(session)
+            var cursor = startedAt.addingTimeInterval(8 * 60)
+            for (entryIndex, historyExercise) in history.exercises.enumerated() {
+                let entry = WorkoutExerciseEntry(
+                    exerciseID: exerciseByName[historyExercise.name]?.id,
+                    exerciseNameSnapshot: historyExercise.name,
+                    primaryMuscleSnapshot: historyExercise.muscle.rawValue,
+                    sortOrder: entryIndex,
+                    startedAt: cursor
+                )
+                entry.session = session
+                session.entries.append(entry)
+                context.insert(entry)
+                for (setIndex, setData) in historyExercise.sets.enumerated() {
+                    let set = WorkoutSet(
+                        setIndex: setIndex, weightKg: setData.0, reps: setData.1,
+                        recordedAt: cursor, restSecondsBefore: setIndex == 0 ? nil : 180
+                    )
+                    set.entry = entry
+                    entry.sets.append(set)
+                    context.insert(set)
+                    cursor = cursor.addingTimeInterval(3 * 60)
+                }
+                cursor = cursor.addingTimeInterval(2 * 60)
+            }
+            session.endedAt = cursor
+            session.durationSeconds = max(0, Int(cursor.timeIntervalSince(startedAt)))
+        }
     }
 
     private static func matchFood(_ match: String, in foods: [Food]) -> Food? {

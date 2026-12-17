@@ -498,6 +498,8 @@ public final class UserSettings {
     public var manualFatG: Double?
     public var manualCalorieKcal: Double?
     public var seedImportCompletedVersion: Int
+    /// 历史训练数据（用户 2026 年 11–12 月记录）导入版本，0 表示未导入。
+    public var historyImportVersion: Int = 0
 
     public init(
         id: UUID = UUID(), heightCm: Double? = nil, age: Int? = nil,
@@ -505,7 +507,7 @@ public final class UserSettings {
         targetMode: TargetMode = .autoByWeight,
         manualProteinG: Double? = nil, manualCarbsG: Double? = nil,
         manualFatG: Double? = nil, manualCalorieKcal: Double? = nil,
-        seedImportCompletedVersion: Int = 0
+        seedImportCompletedVersion: Int = 0, historyImportVersion: Int = 0
     ) {
         self.id = id
         self.heightCm = heightCm
@@ -518,6 +520,7 @@ public final class UserSettings {
         self.manualFatG = manualFatG
         self.manualCalorieKcal = manualCalorieKcal
         self.seedImportCompletedVersion = seedImportCompletedVersion
+        self.historyImportVersion = historyImportVersion
     }
 
     public var targetMode: TargetMode {
