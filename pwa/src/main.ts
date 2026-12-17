@@ -6,6 +6,7 @@ import { renderBody } from './views/body';
 import { renderProfile } from './views/profile';
 import { renderTraining, renderExerciseLibrary, renderPlanDetail } from './views/training';
 import { renderActiveWorkout, renderSessionDetail } from './views/workout';
+import { renderDiet } from './views/diet';
 
 // 五个底部页面（训练/饮食先占位，Task 7/8 接入真实视图）
 export type PageKey = 'home' | 'training' | 'diet' | 'body' | 'profile';
@@ -29,7 +30,7 @@ export const PAGES: Record<PageKey, { label: string; hash: string; icon: string;
   },
   diet: {
     label: '饮食', hash: '#/diet', icon: ICONS.diet,
-    render: (root) => { root.append(emptyState('🍽️', '饮食页', '即将接入：食物选择、四餐卡与食谱。')); },
+    render: (root) => renderDiet(root),
   },
   body: {
     label: '身体', hash: '#/body', icon: ICONS.body,
