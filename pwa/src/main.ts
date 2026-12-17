@@ -7,6 +7,7 @@ import { renderProfile } from './views/profile';
 import { renderTraining, renderExerciseLibrary, renderPlanDetail } from './views/training';
 import { renderActiveWorkout, renderSessionDetail } from './views/workout';
 import { renderDiet } from './views/diet';
+import { renderExerciseHistory } from './views/exerciseHistory';
 
 // 五个底部页面（训练/饮食先占位，Task 7/8 接入真实视图）
 export type PageKey = 'home' | 'training' | 'diet' | 'body' | 'profile';
@@ -95,8 +96,7 @@ async function boot(): Promise<void> {
     void Promise.resolve(PAGES[key].render(sec)).catch(() => { /* 单页失败不影响其他页 */ });
   };
 
-  // 路由：顶层页签每次激活重渲染保持数据新鲜；训练子路由渲染进训练容器；
-  // #/history/:id 进步曲线页占位（Task 9 接入真实视图）。
+  // 路由：顶层页签每次激活重渲染保持数据新鲜；训练子路由渲染进训练容器。
   const route = (): void => {
     const raw = (location.hash || '#/home').replace('#/', '');
     const [seg, paramRaw] = raw.split('/');
@@ -111,12 +111,7 @@ async function boot(): Promise<void> {
     if (seg === 'session' && param) { renderSub((r) => renderSessionDetail(r, param)); return; }
     if (seg === 'library') { renderSub((r) => renderExerciseLibrary(r)); return; }
     if (seg === 'plan' && param) { renderSub((r) => renderPlanDetail(r, param)); return; }
-    if (seg === 'history' && param) {
-      showPage('training');
-      trainSec.innerHTML = '';
-      trainSec.append(emptyState('📈', '进步曲线', '即将接入：该动作的重量与次数进步曲线。'));
-      return;
-    }
+    if (seg === 'history' && param) { renderSub((r) => renderExerciseHistory(r, param)); return; }
     const key = pageKeyFromHash();
     showPage(key);
     renderTop(key);
