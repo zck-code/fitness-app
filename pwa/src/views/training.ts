@@ -43,9 +43,9 @@ function openNewWorkoutSheet(): void {
     btn.addEventListener('click', () => {
       const part = BODY_PARTS[Number(btn.dataset.part)].part;
       void (async () => {
-        const id = await startBlankSession(defaultTitle(part, new Date()), Date.now());
+        const sessionObj = await startBlankSession(defaultTitle(part, new Date()), Date.now());
         close();
-        location.hash = `#/workout/${id}`;
+        location.hash = `#/workout/${sessionObj.id}`;
       })();
     });
   });
@@ -279,8 +279,8 @@ export async function renderPlanDetail(root: HTMLElement, planId: string): Promi
       }
       card.querySelector('.pd-start')?.addEventListener('click', () => {
         void (async () => {
-          const sid = await startFromPlanDay(day.id, plan.name, Date.now());
-          location.hash = `#/workout/${sid}`;
+          const startedSession = await startFromPlanDay(day.id, plan.name, Date.now());
+          location.hash = `#/workout/${startedSession.id}`;
         })();
       });
       card.querySelector('.pd-edit')?.addEventListener('click', () => openDayEditor(day, () => void paintDays()));
