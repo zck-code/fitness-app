@@ -9,14 +9,13 @@ enum AppTab: Hashable {
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var selectedTab: AppTab = .home
-    @State private var bodyPresetMetric: BodyMetric?
     @State private var seedError = false
     @State private var seedRetry = 0
 
     var body: some View {
         ZStack(alignment: .top) {
             TabView(selection: $selectedTab) {
-                HomeView(selectedTab: $selectedTab, bodyPresetMetric: $bodyPresetMetric)
+                HomeView()
                     .tabItem { Label("首页", systemImage: "house.fill") }
                     .tag(AppTab.home)
                 TrainingView()
@@ -25,7 +24,7 @@ struct ContentView: View {
                 DietView()
                     .tabItem { Label("饮食", systemImage: "fork.knife") }
                     .tag(AppTab.diet)
-                BodyView(presetMetric: $bodyPresetMetric)
+                BodyView()
                     .tabItem { Label("身体", systemImage: "ruler") }
                     .tag(AppTab.body)
                 ProfileView(onOpenBody: {

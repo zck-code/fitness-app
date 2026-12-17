@@ -10,7 +10,6 @@ struct MetricSelection: Hashable, Identifiable {
 // MARK: - 身体数据
 
 struct BodyView: View {
-    @Binding var presetMetric: BodyMetric?
     @Query(sort: \BodyMeasurement.date, order: .reverse) private var measurements: [BodyMeasurement]
     @State private var selected: MetricSelection?
     @State private var showQuickAdd = false
@@ -74,18 +73,6 @@ struct BodyView: View {
             }
             .sheet(isPresented: $showQuickAdd) {
                 MeasurementEditorView(metric: .weight, existing: nil)
-            }
-            .onAppear {
-                if let preset = presetMetric {
-                    selected = MetricSelection(metric: preset)
-                    presetMetric = nil
-                }
-            }
-            .onChange(of: presetMetric) { _, newValue in
-                if let preset = newValue {
-                    selected = MetricSelection(metric: preset)
-                    presetMetric = nil
-                }
             }
         }
     }

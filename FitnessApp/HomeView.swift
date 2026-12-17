@@ -3,8 +3,6 @@ import SwiftData
 import FitnessCore
 
 struct HomeView: View {
-    @Binding var selectedTab: AppTab
-    @Binding var bodyPresetMetric: BodyMetric?
     @Environment(\.modelContext) private var modelContext
 
     @Query(sort: \WorkoutSession.date, order: .reverse) private var sessions: [WorkoutSession]
@@ -69,7 +67,6 @@ struct HomeView: View {
                     calorieCard
                     trainingCard
                     bodyCard
-                    quickActions
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 16)
@@ -226,44 +223,6 @@ struct HomeView: View {
         .fitnessCard()
     }
 
-    private var quickActions: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-            quickButton(title: "开始训练", subtitle: "记录一组训练", icon: "dumbbell.fill", color: Theme.accent) {
-                selectedTab = .training
-            }
-            quickButton(title: "添加饮食", subtitle: "记录今日三餐", icon: "fork.knife", color: Theme.amber) {
-                selectedTab = .diet
-            }
-            quickButton(title: "记体重", subtitle: "称一下今天", icon: "scalemass.fill", color: Theme.amber) {
-                bodyPresetMetric = .weight
-                selectedTab = .body
-            }
-            quickButton(title: "记腰围", subtitle: "量一量腰围", icon: "ruler.fill", color: Theme.danger) {
-                bodyPresetMetric = .waist
-                selectedTab = .body
-            }
-        }
-    }
-
-    private func quickButton(title: String, subtitle: String, icon: String, color: Color, action: @escaping () -> Void) -> some View {
-        PressableCard(action: action) {
-            VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: icon)
-                    .font(.title3)
-                    .foregroundStyle(color)
-                Text(title)
-                    .font(.headline)
-                    .foregroundStyle(Theme.textPrimary)
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(Theme.textSecondary)
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Theme.card))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Theme.stroke))
-        }
-    }
 }
 
 private struct HomeRevealModifier: ViewModifier {
