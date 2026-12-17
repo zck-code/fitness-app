@@ -10,7 +10,8 @@ public enum MuscleGroup: String, CaseIterable, Codable, Sendable {
     case abs = "腹肌"
 }
 
-public enum MealType: String, CaseIterable, Codable, Sendable {
+public enum MealType: String, CaseIterable, Codable, Sendable, Identifiable, Hashable {
+    public var id: String { rawValue }
     case breakfast = "早餐"
     case lunch = "午餐"
     case dinner = "晚餐"
