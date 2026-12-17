@@ -14,12 +14,14 @@
 		74BCF948DFDDFEF3AC0F9CA4 /* foods_seed.json in Resources */ = {isa = PBXBuildFile; fileRef = F66687238428CE08DC7EBEA6 /* foods_seed.json */; };
 		96E9D99C7998590CDC507376 /* DietViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6471B64476B37CF9255DDAF /* DietViews.swift */; };
 		A704E270A42CB04A59E08ADD /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54C379190A55829373D5E4 /* HomeView.swift */; };
+		BCA0783BB002AEF963F79508 /* ExerciseHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AF16125D0C09263E3E7CABB /* ExerciseHistoryView.swift */; };
 		CBE06C7C2E6FCA855B9BB7BF /* FitnessAppApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43794B42389C7ECF1ABD655E /* FitnessAppApp.swift */; };
 		D5B5656285FA27144D143199 /* BodyProfileViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C38D3AAE71ADCB124024F50 /* BodyProfileViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		17E1E2C6490F31EE347BF51F /* FitnessApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FitnessApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2AF16125D0C09263E3E7CABB /* ExerciseHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseHistoryView.swift; sourceTree = "<group>"; };
 		43794B42389C7ECF1ABD655E /* FitnessAppApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitnessAppApp.swift; sourceTree = "<group>"; };
 		7C38D3AAE71ADCB124024F50 /* BodyProfileViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyProfileViews.swift; sourceTree = "<group>"; };
 		95FEED7010EB020898F6B72C /* TrainingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingViews.swift; sourceTree = "<group>"; };
@@ -58,6 +60,7 @@
 				F49E7AA24285552E1C91AABC /* ContentView.swift */,
 				F2BB18F3C29606484E2C98A8 /* DesignSystem.swift */,
 				E6471B64476B37CF9255DDAF /* DietViews.swift */,
+				2AF16125D0C09263E3E7CABB /* ExerciseHistoryView.swift */,
 				43794B42389C7ECF1ABD655E /* FitnessAppApp.swift */,
 				9B54C379190A55829373D5E4 /* HomeView.swift */,
 				95FEED7010EB020898F6B72C /* TrainingViews.swift */,
@@ -167,6 +170,7 @@
 				5064C04B8C96D4E65AA7D859 /* ContentView.swift in Sources */,
 				04F7AEEF5872E450860A9F60 /* DesignSystem.swift in Sources */,
 				96E9D99C7998590CDC507376 /* DietViews.swift in Sources */,
+				BCA0783BB002AEF963F79508 /* ExerciseHistoryView.swift in Sources */,
 				CBE06C7C2E6FCA855B9BB7BF /* FitnessAppApp.swift in Sources */,
 				A704E270A42CB04A59E08ADD /* HomeView.swift in Sources */,
 				2557526EF2F264D7E8576624 /* TrainingViews.swift in Sources */,

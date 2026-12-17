@@ -206,6 +206,46 @@ private extension DietItem {
     }
 }
 
+/// 单次训练中某动作的历史汇总点（进步曲线的一个数据点）。
+public struct ExerciseHistoryPoint: Identifiable {
+    public var id: UUID { sessionID }
+    public let sessionID: UUID
+    public let date: Date
+    public let sessionTitle: String
+    /// 当次该动作的最大重量 kg
+    public let maxWeightKg: Double
+    /// 最大重量组中最高的次数
+    public let repsAtMaxWeight: Int
+    /// 当次该动作的单组最大次数
+    public let maxReps: Int
+    /// 当次全部组（按组序号）
+    public let sets: [SetPoint]
+
+    public struct SetPoint {
+        public let weightKg: Double
+        public let reps: Int
+        public init(weightKg: Double, reps: Int) {
+            self.weightKg = weightKg
+            self.reps = reps
+        }
+    }
+
+    public init(
+        sessionID: UUID, date: Date, sessionTitle: String,
+        maxWeightKg: Double, repsAtMaxWeight: Int, maxReps: Int, sets: [SetPoint]
+    ) {
+        self.sessionID = sessionID
+        self.date = date
+        self.sessionTitle = sessionTitle
+        self.maxWeightKg = maxWeightKg
+        self.repsAtMaxWeight = repsAtMaxWeight
+        self.maxReps = maxReps
+        self.sets = sets
+    }
+
+    public var setCount: Int { sets.count }
+}
+
 // MARK: - 训练服务
 
 public enum WorkoutService {
@@ -305,6 +345,47 @@ public enum WorkoutService {
         if let r = rest, r > 6 * 3600 { rest = nil }
         entry.restSecondsAfter = rest
         try? context.save()
+    }
+
+    /// 某个动作的历史进步数据：每次已完成训练汇总成一个点（按日期升序），供曲线图使用。
+    /// 按 exerciseID 或动作名快照匹配；since 非 nil 时只取该日期之后的训练。
+    @MainActor
+    public static func exerciseHistory(
+        exerciseID: UUID?, exerciseName: String, since: Date?, in context: ModelContext
+    ) -> [ExerciseHistoryPoint] {
+        let descriptor = FetchDescriptor<WorkoutSession>(
+            predicate: #Predicate<WorkoutSession> { $0.endedAt != nil },
+            sortBy: [SortDescriptor(\.date), SortDescriptor(\.startedAt)]
+        )
+        let sessions = (try? context.fetch(descriptor)) ?? []
+        var points: [ExerciseHistoryPoint] = []
+        for session in sessions {
+            if let since, session.date < since { continue }
+            // 同一场训练里同名动作可能出现多次，合并其组
+            var merged: [WorkoutSet] = []
+            for entry in session.entries {
+                let idMatches = exerciseID != nil && entry.exerciseID == exerciseID
+                if idMatches || entry.exerciseNameSnapshot == exerciseName {
+                    merged.append(contentsOf: entry.sets)
+                }
+            }
+            let sets = merged
+                .filter { $0.isFilled }
+                .sorted(by: { $0.setIndex < $1.setIndex })
+            guard !sets.isEmpty else { continue }
+            let maxWeight = sets.map(\.weightKg).max() ?? 0
+            let repsAtMax = sets.filter { $0.weightKg == maxWeight }.map(\.reps).max() ?? 0
+            points.append(ExerciseHistoryPoint(
+                sessionID: session.id,
+                date: session.date,
+                sessionTitle: session.title,
+                maxWeightKg: maxWeight,
+                repsAtMaxWeight: repsAtMax,
+                maxReps: sets.map(\.reps).max() ?? 0,
+                sets: sets.map { ExerciseHistoryPoint.SetPoint(weightKg: $0.weightKg, reps: $0.reps) }
+            ))
+        }
+        return points
     }
 
     @MainActor

@@ -706,6 +706,7 @@ struct ExerciseLibraryView: View {
     @Query(sort: \Exercise.name) private var exercises: [Exercise]
     @State private var search = ""
     @State private var editing: Exercise?
+    @State private var historyExercise: Exercise?
     @State private var showCreate = false
 
     private var filtered: [Exercise] {
@@ -720,21 +721,31 @@ struct ExerciseLibraryView: View {
                 if !items.isEmpty {
                     Section {
                         ForEach(items, id: \.id) { ex in
-                            Button { editing = ex } label: {
-                                HStack {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(ex.name).foregroundStyle(Theme.textPrimary)
-                                        if let eq = ex.equipment, !eq.isEmpty {
-                                            Text(eq).font(.caption).foregroundStyle(Theme.textSecondary)
+                            HStack {
+                                Button { editing = ex } label: {
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(ex.name).foregroundStyle(Theme.textPrimary)
+                                            if let eq = ex.equipment, !eq.isEmpty {
+                                                Text(eq).font(.caption).foregroundStyle(Theme.textSecondary)
+                                            }
+                                        }
+                                        if ex.isCustom {
+                                            Text("自定义").font(.caption2).padding(.horizontal, 6).padding(.vertical, 2)
+                                                .background(Capsule().fill(Theme.accent.opacity(0.2))).foregroundStyle(Theme.accent)
                                         }
                                     }
-                                    if ex.isCustom {
-                                        Text("自定义").font(.caption2).padding(.horizontal, 6).padding(.vertical, 2)
-                                            .background(Capsule().fill(Theme.accent.opacity(0.2))).foregroundStyle(Theme.accent)
-                                    }
-                                    Spacer()
-                                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.textSecondary)
                                 }
+                                Spacer()
+                                Button { historyExercise = ex } label: {
+                                    Image(systemName: "chart.line.uptrend.xyaxis")
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(Theme.accent)
+                                        .frame(width: 32, height: 32)
+                                        .background(Circle().fill(Theme.cardRaised))
+                                }
+                                .buttonStyle(PressableButtonStyle())
+                                .accessibilityLabel("查看\(ex.name)的进步曲线")
                             }
                         }
                     } header: { Text(group.rawValue) }
@@ -753,6 +764,9 @@ struct ExerciseLibraryView: View {
         .searchable(text: $search, prompt: "搜索动作或肌群")
         .sheet(item: $editing) { ex in ExerciseEditorView(existing: ex) }
         .sheet(isPresented: $showCreate) { ExerciseEditorView(existing: nil) }
+        .navigationDestination(item: $historyExercise) { ex in
+            ExerciseHistoryView(exercise: ex)
+        }
     }
 }
 

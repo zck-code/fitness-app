@@ -187,6 +187,48 @@ final class SnapshotPersistenceTests: XCTestCase {
         XCTAssertEqual(entry.durationSeconds, 120)
     }
 
+    func testExerciseHistoryPointsAndRangeFilter() throws {
+        let ctx = container.mainContext
+        let exercise = Exercise(name: "上斜卧推", primaryMuscle: "胸肌")
+        ctx.insert(exercise)
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        func makeSession(daysAgo: Double, sets: [(Double, Int)]) {
+            let t = now.addingTimeInterval(-daysAgo * 86400)
+            let session = WorkoutService.startBlank(title: "胸部训练", in: ctx, now: t)
+            let entry = WorkoutService.addExercise(to: session, exercise: exercise, in: ctx, now: t)
+            for (i, s) in sets.enumerated() {
+                let set = WorkoutSet(setIndex: i, weightKg: s.0, reps: s.1)
+                set.entry = entry
+                entry.sets.append(set)
+                ctx.insert(set)
+            }
+            WorkoutService.finish(session, in: ctx, now: t.addingTimeInterval(3600))
+        }
+        makeSession(daysAgo: 200, sets: [(40, 10), (40, 10)])
+        makeSession(daysAgo: 10, sets: [(50, 10), (50, 8)])
+        makeSession(daysAgo: 5, sets: [(55, 6), (50, 12)])
+        try ctx.save()
+
+        // 近半年：只含最近 2 次，升序，汇总正确
+        let halfYearSince = now.addingTimeInterval(-180 * 86400)
+        let points = WorkoutService.exerciseHistory(exerciseID: exercise.id, exerciseName: exercise.name, since: halfYearSince, in: ctx)
+        XCTAssertEqual(points.count, 2)
+        XCTAssertEqual(points.map(\.maxWeightKg), [50, 55])
+        XCTAssertEqual(points.map(\.repsAtMaxWeight), [10, 6])
+        XCTAssertEqual(points.map(\.maxReps), [10, 12])
+        XCTAssertEqual(points.map(\.setCount), [2, 2])
+        XCTAssertTrue(points[0].date < points[1].date)
+
+        // 全部：含 200 天前那次
+        let all = WorkoutService.exerciseHistory(exerciseID: exercise.id, exerciseName: exercise.name, since: nil, in: ctx)
+        XCTAssertEqual(all.count, 3)
+        XCTAssertEqual(all.first?.maxWeightKg, 40)
+
+        // 无记录的动作返回空
+        let none = WorkoutService.exerciseHistory(exerciseID: UUID(), exerciseName: "不存在的动作", since: nil, in: ctx)
+        XCTAssertTrue(none.isEmpty)
+    }
+
     func testPersistenceAcrossContainers() throws {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("fitness-test-\(UUID().uuidString).store")
