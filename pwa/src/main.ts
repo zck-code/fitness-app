@@ -4,6 +4,8 @@ import { importSeedIfNeeded } from './db';
 import { renderHome } from './views/home';
 import { renderBody } from './views/body';
 import { renderProfile } from './views/profile';
+import { renderTraining, renderExerciseLibrary, renderPlanDetail } from './views/training';
+import { renderActiveWorkout, renderSessionDetail } from './views/workout';
 
 // 五个底部页面（训练/饮食先占位，Task 7/8 接入真实视图）
 export type PageKey = 'home' | 'training' | 'diet' | 'body' | 'profile';
@@ -23,7 +25,7 @@ export const PAGES: Record<PageKey, { label: string; hash: string; icon: string;
   },
   training: {
     label: '训练', hash: '#/training', icon: ICONS.training,
-    render: (root) => { root.append(emptyState('🏋️', '训练页', '即将接入：新建训练、动作库与训练记录。')); },
+    render: (root) => renderTraining(root),
   },
   diet: {
     label: '饮食', hash: '#/diet', icon: ICONS.diet,
@@ -81,17 +83,43 @@ async function boot(): Promise<void> {
 
   appEl.append(pagesEl, tabbar);
 
-  const rendered = new Set<PageKey>();
-  const show = (key: PageKey): void => {
+  const showPage = (key: PageKey): void => {
     sections.forEach((sec, k) => sec.classList.toggle('active', k === key));
     tabBtns.forEach((btn, k) => btn.classList.toggle('active', k === key));
-    if (!rendered.has(key)) {
-      rendered.add(key);
-      void Promise.resolve(PAGES[key].render(sections.get(key)!)).catch(() => { /* 单页失败不影响其他页 */ });
-    }
+  };
+  const renderTop = (key: PageKey): void => {
+    const sec = sections.get(key);
+    if (!sec) return;
+    sec.innerHTML = '';
+    void Promise.resolve(PAGES[key].render(sec)).catch(() => { /* 单页失败不影响其他页 */ });
   };
 
-  const route = (): void => show(pageKeyFromHash());
+  // 路由：顶层页签每次激活重渲染保持数据新鲜；训练子路由渲染进训练容器；
+  // #/history/:id 进步曲线页占位（Task 9 接入真实视图）。
+  const route = (): void => {
+    const raw = (location.hash || '#/home').replace('#/', '');
+    const [seg, paramRaw] = raw.split('/');
+    const param = paramRaw ? decodeURIComponent(paramRaw) : '';
+    const trainSec = sections.get('training')!;
+    const renderSub = (fn: (root: HTMLElement) => void | Promise<void>): void => {
+      showPage('training');
+      trainSec.innerHTML = '';
+      void Promise.resolve(fn(trainSec)).catch(() => { /* 单页失败不影响其他页 */ });
+    };
+    if (seg === 'workout' && param) { renderSub((r) => renderActiveWorkout(r, param)); return; }
+    if (seg === 'session' && param) { renderSub((r) => renderSessionDetail(r, param)); return; }
+    if (seg === 'library') { renderSub((r) => renderExerciseLibrary(r)); return; }
+    if (seg === 'plan' && param) { renderSub((r) => renderPlanDetail(r, param)); return; }
+    if (seg === 'history' && param) {
+      showPage('training');
+      trainSec.innerHTML = '';
+      trainSec.append(emptyState('📈', '进步曲线', '即将接入：该动作的重量与次数进步曲线。'));
+      return;
+    }
+    const key = pageKeyFromHash();
+    showPage(key);
+    renderTop(key);
+  };
   window.addEventListener('hashchange', route);
   route();
 
